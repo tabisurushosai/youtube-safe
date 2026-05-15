@@ -159,7 +159,7 @@ function showTimeBlockOverlay() {
   document.getElementById('yt-safe-unlock-btn').onclick = async () => {
     const passcode = prompt('パスコードを入力してください:');
     const settings = await window.YS_STORAGE.storage.getSettings();
-    if (passcode === settings.passcode) {
+    if (settings.passcode && passcode === settings.passcode) {
       isBlockedByTime = false;
       overlay.remove();
       document.body.classList.remove('yt-safe-body-blocked');

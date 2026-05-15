@@ -20,6 +20,7 @@ const elements = {
   aiApiKey: document.getElementById('ai-api-key'),
   aiModel: document.getElementById('ai-model'),
   aiStrictness: document.getElementById('ai-strictness'),
+  passcode: document.getElementById('passcode'),
   blacklist: document.getElementById('blacklist'),
   whitelist: document.getElementById('whitelist'),
   newBlacklistItem: document.getElementById('new-blacklist-item'),
@@ -49,6 +50,7 @@ const loadSettings = async () => {
   elements.aiApiKey.value = settings.ai_api_key || '';
   elements.aiModel.value = settings.ai_model || 'gemini';
   elements.aiStrictness.value = settings.ai_strictness || 'normal';
+  elements.passcode.value = settings.passcode || '';
 
   // Premium status
   const premiumStatus = document.getElementById('premium-status');
@@ -151,6 +153,7 @@ const saveSettings = async () => {
     ai_api_key: elements.aiApiKey.value,
     ai_model: elements.aiModel.value,
     ai_strictness: elements.aiStrictness.value,
+    passcode: elements.passcode.value,
     categories: {}
   };
 
@@ -262,6 +265,7 @@ elements.aiMode.onchange = saveSettings;
 elements.aiApiKey.onchange = saveSettings;
 elements.aiModel.onchange = saveSettings;
 elements.aiStrictness.onchange = saveSettings;
+elements.passcode.onchange = saveSettings;
 for (const checkbox of Object.values(elements.categories)) {
   if (checkbox) checkbox.onchange = saveSettings;
 }

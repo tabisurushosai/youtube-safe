@@ -92,3 +92,27 @@ gemini終了コード: 0
 YOLO mode is enabled. All tool calls will be automatically approved.
 YOLO mode is enabled. All tool calls will be automatically approved.
 Ripgrep is not available. Falling back to GrepTool.
+T035: 複数タブ時の視聴時間重複カウントを timestamp チェックにより修正し、manifest に tabs 権限を追加しました。
+gemini終了コード: 0
+✓ 進捗あり: db7ca05acfc8476457c7209537dec169cdd71208
+
+===== [youtube-safe] 反復 11 : 2026年 5月15日 金曜日 13時41分11秒 JST =====
+残タスク数: 0
+0
+YOLO mode is enabled. All tool calls will be automatically approved.
+YOLO mode is enabled. All tool calls will be automatically approved.
+Ripgrep is not available. Falling back to GrepTool.
+(node:4832) [DEP0190] DeprecationWarning: Passing args to a child process with shell option true can lead to security vulnerabilities, as the arguments are not escaped, only concatenated.
+(Use `node --trace-deprecation ...` to show where the warning was created)
+AI判定の「厳しさ」設定をプロンプトとキャッシュに反映させ、フィルタ精度を向上させました。
+gemini終了コード: 0
+✓ 進捗あり: 8be8f3991d88441b7286ae6948c778c00e545aa6
+
+===== [youtube-safe] 反復 12 : 2026年 5月15日 金曜日 13時42分29秒 JST =====
+残タスク数: 0
+0
+YOLO mode is enabled. All tool calls will be automatically approved.
+YOLO mode is enabled. All tool calls will be automatically approved.
+Ripgrep is not available. Falling back to GrepTool.
+(node:4947) [DEP0190] DeprecationWarning: Passing args to a child process with shell option true can lead to security vulnerabilities, as the arguments are not escaped, only concatenated.
+(Use `node --trace-deprecation ...` to show where the warning was created)
