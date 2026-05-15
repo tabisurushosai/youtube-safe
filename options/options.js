@@ -34,9 +34,13 @@ const elements = {
   weeklyChart: document.getElementById('weekly-chart'),
   weeklyLabels: document.getElementById('weekly-labels'),
   historyBody: document.getElementById('history-body'),
+  showMoreHistoryBtn: document.getElementById('show-more-history'),
   exportCsvBtn: document.getElementById('export-csv'),
   status: document.getElementById('status')
 };
+
+let currentHistoryLimit = 50;
+let fullHistory = [];
 
 /**
  * Load settings and update UI
@@ -112,8 +116,8 @@ const loadSettings = async () => {
   renderWeeklyChart(history);
 
   // History
-  const blockHistory = await storage.getBlockHistory();
-  renderHistory(blockHistory);
+  fullHistory = await storage.getBlockHistory();
+  renderHistory();
 };
 
 /**
@@ -159,11 +163,13 @@ const renderWeeklyChart = (history) => {
 /**
  * Render block history
  */
-const renderHistory = (history) => {
+const renderHistory = () => {
   elements.historyBody.innerHTML = '';
-  // Show last 50 entries, newest first
-  const sorted = [...history].reverse().slice(0, 50);
-  sorted.forEach(entry => {
+  // Show limited entries, newest first
+  const sorted = [...fullHistory].reverse();
+  const visible = sorted.slice(0, currentHistoryLimit);
+  
+  visible.forEach(entry => {
     const tr = document.createElement('tr');
     tr.style.borderBottom = '1px solid #f9f9f9';
     const date = new Date(entry.timestamp).toLocaleString('ja-JP');
@@ -201,6 +207,13 @@ const renderHistory = (history) => {
     tr.appendChild(actionTd);
     elements.historyBody.appendChild(tr);
   });
+
+  // もっと見るボタンの表示制御
+  if (fullHistory.length > currentHistoryLimit) {
+    elements.showMoreHistoryBtn.style.display = 'inline-block';
+  } else {
+    elements.showMoreHistoryBtn.style.display = 'none';
+  }
 };
 
 /**
@@ -336,6 +349,10 @@ for (const checkbox of Object.values(elements.categories)) {
 elements.addBlacklistBtn.onclick = () => addKeyword('blacklist');
 elements.addWhitelistBtn.onclick = () => addKeyword('whitelist');
 elements.exportCsvBtn.onclick = exportToCSV;
+elements.showMoreHistoryBtn.onclick = () => {
+  currentHistoryLimit += 50;
+  renderHistory();
+};
 
 // Handle enter key
 elements.newBlacklistItem.onkeypress = (e) => {

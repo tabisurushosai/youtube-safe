@@ -148,7 +148,7 @@
     <section>
       <h2>ブロック履歴</h2>
       <button id="export-csv">CSVでエクスポート</button>
-      <div id="history-container" style="margin-top: 10px; max-height: 300px; overflow-y: auto;">
+      <div id="history-container" style="margin-top: 10px; max-height: 400px; overflow-y: auto;">
         <table id="history-table" style="width: 100%; border-collapse: collapse;">
           <thead>
             <tr style="text-align: left; border-bottom: 2px solid #eee;">
@@ -161,6 +161,9 @@
           </thead>
           <tbody id="history-body"></tbody>
         </table>
+      </div>
+      <div id="history-footer" style="margin-top: 10px; text-align: center;">
+        <button id="show-more-history" style="display: none; padding: 5px 20px;">もっと見る</button>
       </div>
     </section>
 
