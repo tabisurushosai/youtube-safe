@@ -16,6 +16,10 @@ const elements = {
     inappropriate: document.getElementById('cat-inappropriate')
   },
   timeLimit: document.getElementById('time-limit'),
+  aiMode: document.getElementById('ai-mode'),
+  aiApiKey: document.getElementById('ai-api-key'),
+  aiModel: document.getElementById('ai-model'),
+  aiStrictness: document.getElementById('ai-strictness'),
   blacklist: document.getElementById('blacklist'),
   whitelist: document.getElementById('whitelist'),
   newBlacklistItem: document.getElementById('new-blacklist-item'),
@@ -37,6 +41,10 @@ const loadSettings = async () => {
   // Basic settings
   elements.enabled.checked = settings.enabled;
   elements.timeLimit.value = settings.time_limit || 0;
+  elements.aiMode.checked = settings.ai_mode;
+  elements.aiApiKey.value = settings.ai_api_key || '';
+  elements.aiModel.value = settings.ai_model || 'gemini';
+  elements.aiStrictness.value = settings.ai_strictness || 'normal';
 
   // Categories
   for (const [key, checkbox] of Object.entries(elements.categories)) {
@@ -60,6 +68,10 @@ const saveSettings = async () => {
   const settings = {
     enabled: elements.enabled.checked,
     time_limit: parseInt(elements.timeLimit.value, 10) || 0,
+    ai_mode: elements.aiMode.checked,
+    ai_api_key: elements.aiApiKey.value,
+    ai_model: elements.aiModel.value,
+    ai_strictness: elements.aiStrictness.value,
     categories: {}
   };
 
@@ -134,6 +146,10 @@ document.addEventListener('DOMContentLoaded', loadSettings);
 // Auto-save on change
 elements.enabled.onchange = saveSettings;
 elements.timeLimit.onchange = saveSettings;
+elements.aiMode.onchange = saveSettings;
+elements.aiApiKey.onchange = saveSettings;
+elements.aiModel.onchange = saveSettings;
+elements.aiStrictness.onchange = saveSettings;
 for (const checkbox of Object.values(elements.categories)) {
   if (checkbox) checkbox.onchange = saveSettings;
 }

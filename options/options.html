@@ -44,6 +44,36 @@
       </div>
     </section>
 
+    <section>
+      <h2>AI判定 (有料版枠)</h2>
+      <label>
+        <input type="checkbox" id="ai-mode">
+        AI判定を有効にする
+      </label>
+      <div id="ai-settings" style="margin-left: 20px; margin-top: 10px;">
+        <label>
+          APIキー:
+          <input type="password" id="ai-api-key" placeholder="Gemini or Claude API Key">
+        </label><br>
+        <label>
+          AIモデル:
+          <select id="ai-model">
+            <option value="gemini">Google Gemini</option>
+            <option value="claude">Anthropic Claude</option>
+          </select>
+        </label><br>
+        <label>
+          判定の厳しさ:
+          <select id="ai-strictness">
+            <option value="lax">緩め</option>
+            <option value="normal" selected>普通</option>
+            <option value="strict">厳しめ</option>
+          </select>
+        </label>
+      </div>
+      <p class="help-text">※ 1日10件まで無料で判定可能です。それ以上は有料版キーが必要です。</p>
+    </section>
+
     <section id="custom-keywords-section">
       <h2>カスタムキーワード</h2>
       <div class="keywords-list">

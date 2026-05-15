@@ -90,6 +90,45 @@ async function filterTiles() {
 
     tile.setAttribute('data-yt-safe-checked', 'true');
   });
+
+  // AI判定 (キーワードでブロックされなかったものをまとめて判定)
+  if (settings.ai_mode && !isBlockedByTime) {
+    const unblockedTiles = Array.from(tiles).filter(tile => 
+      tile.getAttribute('data-yt-safe-checked') === 'true' && 
+      !tile.classList.contains('yt-safe-hidden') &&
+      !tile.hasAttribute('data-yt-safe-ai-checked')
+    );
+
+    if (unblockedTiles.length > 0) {
+      // 10件ずつまとめて送る
+      const batchSize = 10;
+      for (let i = 0; i < unblockedTiles.length; i += batchSize) {
+        const batch = unblockedTiles.slice(i, i + batchSize);
+        const videoData = batch.map(tile => {
+          const titleElement = tile.querySelector('#video-title, #video-title-link, .title');
+          const channelElement = tile.querySelector('#text.ytd-channel-name, #channel-name, .ytd-channel-name');
+          return {
+            title: titleElement ? titleElement.textContent.trim() : '',
+            channel: channelElement ? channelElement.textContent.trim() : ''
+          };
+        });
+
+        chrome.runtime.sendMessage({ type: 'AI_CHECK_BATCH', videos: videoData }, (results) => {
+          if (results && Array.isArray(results)) {
+            results.forEach((res, index) => {
+              const tile = batch[index];
+              if (tile && res && res.suitable === false) {
+                console.log(`[YouTube Safe] AI Blocked: "${videoData[index].title}"`);
+                tile.classList.add('yt-safe-hidden');
+                storage.incrementBlockedCount();
+              }
+              if (tile) tile.setAttribute('data-yt-safe-ai-checked', 'true');
+            });
+          }
+        });
+      }
+    }
+  }
 }
 
 /**

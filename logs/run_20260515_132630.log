@@ -51,3 +51,4 @@ YOLO mode is enabled. All tool calls will be automatically approved.
 YOLO mode is enabled. All tool calls will be automatically approved.
 Ripgrep is not available. Falling back to GrepTool.
 Error executing tool replace: Error: Failed to edit, could not find the string to replace.
+Error executing tool replace: Error: Failed to edit, could not find the string to replace.
