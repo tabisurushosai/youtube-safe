@@ -16,7 +16,7 @@
 - [x] T009: MutationObserver でページ遷移・追加読み込み時も継続フィルタ
 
 ## Phase 3: ストレージ
-- [ ] T010: lib/storage.js で chrome.storage.sync ラッパー
+- [x] T010: lib/storage.js で chrome.storage.sync ラッパー
 - [ ] T011: ユーザーカスタムブラックリスト/ホワイトリストの保存
 - [ ] T012: カテゴリON/OFF設定の保存
 
