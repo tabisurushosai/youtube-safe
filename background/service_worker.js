@@ -100,11 +100,35 @@ async function handleHeartbeat(tabId) {
   const settings = await storageHelper.getSettings();
   if (settings.time_limit <= 0) return;
 
+  const now = Date.now();
+  
+  // Get last heartbeat timestamp from local storage
+  const { lastHeartbeatAt } = await new Promise(resolve => {
+    chrome.storage.local.get(['lastHeartbeatAt'], (res) => resolve(res));
+  });
+
+  // If last heartbeat was less than 50 seconds ago, ignore this one
+  // (Using 50s instead of 60s to allow for slight timing variations)
+  if (lastHeartbeatAt && (now - lastHeartbeatAt) < 50000) {
+    return;
+  }
+
+  // Update timestamp immediately to minimize race conditions
+  await new Promise(resolve => {
+    chrome.storage.local.set({ lastHeartbeatAt: now }, resolve);
+  });
+
   await storageHelper.incrementStat('timeUsed');
   const { today } = await storageHelper.getStats();
 
   if (today.timeUsed >= settings.time_limit) {
-    chrome.tabs.sendMessage(tabId, { type: 'BLOCK_TIME_EXCEEDED' });
+    // Notify ALL YouTube tabs that time is exceeded
+    const tabs = await new Promise(resolve => {
+      chrome.tabs.query({ url: '*://*.youtube.com/*' }, resolve);
+    });
+    tabs.forEach(tab => {
+      chrome.tabs.sendMessage(tab.id, { type: 'BLOCK_TIME_EXCEEDED' });
+    });
   }
 }
 

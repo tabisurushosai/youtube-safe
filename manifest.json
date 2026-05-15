@@ -4,7 +4,8 @@
   "version": "1.0.0",
   "description": "不登校・発達特性児向けYouTube安全フィルタ",
   "permissions": [
-    "storage"
+    "storage",
+    "tabs"
   ],
   "host_permissions": [
     "https://www.youtube.com/*",
