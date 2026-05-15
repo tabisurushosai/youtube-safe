@@ -73,4 +73,5 @@
 
 ## Phase 16: セキュリティと権限の適正化
 - [x] T040: manifest.json に AI API エンドポイントの host_permissions を追加
+- [x] T041: AI判定のパース失敗時のフォールバック処理を改善
 
