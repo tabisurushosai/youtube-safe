@@ -1,0 +1,38 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8">
+  <title>YouTube Safe</title>
+  <link rel="stylesheet" href="popup.css">
+</head>
+<body>
+  <div class="container">
+    <div class="header">
+      <img src="../icons/icon.svg" alt="logo" class="logo">
+      <h1>YouTube Safe</h1>
+    </div>
+
+    <div class="main">
+      <div class="status-row">
+        <span>フィルタ状態</span>
+        <label class="switch">
+          <input type="checkbox" id="enabled">
+          <span class="slider round"></span>
+        </label>
+      </div>
+
+      <div class="stats-box">
+        <span class="label">今日のブロック数</span>
+        <span id="blocked-count" class="value">0</span>
+      </div>
+    </div>
+
+    <div class="footer">
+      <button id="open-options">詳細設定を開く</button>
+    </div>
+  </div>
+
+  <script src="../lib/storage.js"></script>
+  <script src="popup.js"></script>
+</body>
+</html>
