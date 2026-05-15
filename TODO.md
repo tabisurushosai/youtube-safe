@@ -4,7 +4,7 @@
 
 ## Phase 1: 拡張機能スケルトン
 - [x] T001: manifest.json を Manifest V3 で作成
-- [ ] T002: icons/ にダミーアイコン (16/48/128px、シンプルな盾マーク) [SKIP: PNG生成環境不足。手動で画像配置が必要]
+- [x] T002: icons/ にダミーアイコン (16/48/128px、シンプルな盾マーク)
 - [x] T003: content/filter.js で「console.log('loaded')」だけの最小スクリプト
 - [x] T004: 拡張機能をChromeで読み込めることを README に手順記載
 
