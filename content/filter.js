@@ -656,8 +656,33 @@ async function init() {
     if (message.type === 'BLOCK_TIME_EXCEEDED') {
       isBlockedByTime = true;
       showTimeBlockOverlay();
+    } else if (message.type === 'TIME_LIMIT_WARNING') {
+      showWarningNotification(`あと ${message.remaining} 分で視聴時間が終了します`);
     }
   });
+}
+
+/**
+ * 警告通知を表示する
+ */
+function showWarningNotification(message) {
+  const existing = document.getElementById('yt-safe-warning-notification');
+  if (existing) existing.remove();
+
+  const notification = document.createElement('div');
+  notification.id = 'yt-safe-warning-notification';
+  notification.innerHTML = `
+    <div class="yt-safe-warning-content">
+      <img src="${chrome.runtime.getURL('icons/icon16.png')}" width="16">
+      <span>${message}</span>
+    </div>
+  `;
+  document.body.appendChild(notification);
+
+  setTimeout(() => {
+    notification.classList.add('yt-safe-fade-out');
+    setTimeout(() => notification.remove(), 1000);
+  }, 10000); // 10秒表示
 }
 
 init();

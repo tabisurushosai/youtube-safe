@@ -232,3 +232,53 @@ ytd-reel-video-renderer.yt-safe-hidden::after {
   color: #888;
   border-color: #444;
 }
+
+/* Warning Notification */
+#yt-safe-warning-notification {
+  position: fixed;
+  bottom: 24px;
+  right: 24px;
+  background-color: #323232;
+  color: white;
+  padding: 12px 20px;
+  border-radius: 8px;
+  box-shadow: 0 4px 12px rgba(0,0,0,0.4);
+  z-index: 10000000;
+  font-family: 'Helvetica Neue', Arial, sans-serif;
+  border-left: 4px solid #ff9800;
+  display: flex;
+  align-items: center;
+  animation: yt-safe-slide-in 0.3s ease-out;
+}
+
+.yt-safe-warning-content {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.yt-safe-warning-content img {
+  filter: brightness(0) invert(1);
+}
+
+.yt-safe-warning-content span {
+  font-size: 14px;
+  font-weight: 500;
+}
+
+.yt-safe-fade-out {
+  opacity: 0;
+  transform: translateY(20px);
+  transition: opacity 1s, transform 1s;
+}
+
+@keyframes yt-safe-slide-in {
+  from {
+    transform: translateX(100%);
+    opacity: 0;
+  }
+  to {
+    transform: translateX(0);
+    opacity: 1;
+  }
+}

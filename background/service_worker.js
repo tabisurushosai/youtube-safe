@@ -120,15 +120,27 @@ async function handleHeartbeat(tabId) {
   await storageHelper.incrementStat('timeUsed');
   const { today } = await storageHelper.getStats();
 
+  const remaining = settings.time_limit - today.timeUsed;
+
   if (today.timeUsed >= settings.time_limit) {
     // Notify ALL YouTube tabs that time is exceeded
-    const tabs = await new Promise(resolve => {
-      chrome.tabs.query({ url: '*://*.youtube.com/*' }, resolve);
-    });
-    tabs.forEach(tab => {
-      chrome.tabs.sendMessage(tab.id, { type: 'BLOCK_TIME_EXCEEDED' });
-    });
+    notifyTabs({ type: 'BLOCK_TIME_EXCEEDED' });
+  } else if (remaining === 5 || remaining === 1) {
+    // Notify remaining time
+    notifyTabs({ type: 'TIME_LIMIT_WARNING', remaining: remaining });
   }
+}
+
+/**
+ * Notify all YouTube tabs
+ */
+async function notifyTabs(message) {
+  const tabs = await new Promise(resolve => {
+    chrome.tabs.query({ url: '*://*.youtube.com/*' }, resolve);
+  });
+  tabs.forEach(tab => {
+    chrome.tabs.sendMessage(tab.id, message).catch(() => {});
+  });
 }
 
 /**
