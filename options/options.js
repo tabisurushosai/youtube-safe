@@ -8,6 +8,7 @@ const { storage } = window.YS_STORAGE;
 // DOM Elements
 const elements = {
   enabled: document.getElementById('enabled'),
+  filterComments: document.getElementById('filter-comments'),
   categories: {
     violence: document.getElementById('cat-violence'),
     extreme: document.getElementById('cat-extreme'),
@@ -75,6 +76,7 @@ const loadSettings = async () => {
 
   // Basic settings
   elements.enabled.checked = settings.enabled;
+  elements.filterComments.checked = settings.filter_comments !== false;
   elements.timeLimit.value = settings.time_limit || 0;
   elements.aiMode.checked = settings.ai_mode;
   elements.aiApiKey.value = settings.ai_api_key || '';
@@ -181,6 +183,7 @@ const renderHistory = (history) => {
 const saveSettings = async () => {
   const settings = {
     enabled: elements.enabled.checked,
+    filter_comments: elements.filterComments.checked,
     time_limit: parseInt(elements.timeLimit.value, 10) || 0,
     ai_mode: elements.aiMode.checked,
     ai_api_key: elements.aiApiKey.value,
@@ -293,6 +296,7 @@ document.addEventListener('DOMContentLoaded', loadSettings);
 
 // Auto-save on change
 elements.enabled.onchange = saveSettings;
+elements.filterComments.onchange = saveSettings;
 elements.timeLimit.onchange = saveSettings;
 elements.aiMode.onchange = saveSettings;
 elements.aiApiKey.onchange = saveSettings;

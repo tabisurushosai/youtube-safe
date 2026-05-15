@@ -214,3 +214,21 @@ ytd-reel-video-renderer.yt-safe-hidden::after {
   border-radius: 20px;
   pointer-events: none;
 }
+
+/* Comment Filtering */
+.yt-safe-comment-placeholder {
+  color: #999;
+  font-size: 12px;
+  font-style: italic;
+  padding: 8px 12px;
+  background: #f8f8f8;
+  border-radius: 4px;
+  border: 1px dashed #ccc;
+  margin: 4px 0;
+}
+
+[dark] .yt-safe-comment-placeholder {
+  background: #2a2a2a;
+  color: #888;
+  border-color: #444;
+}

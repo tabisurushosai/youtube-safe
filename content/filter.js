@@ -30,11 +30,108 @@ const VIDEO_TILE_SELECTORS = [
 ];
 
 /**
+ * YouTubeのコメント要素のセレクタ
+ */
+const COMMENT_SELECTORS = [
+  'ytd-comment-thread-renderer',
+  'ytd-comment-renderer'
+];
+
+/**
  * ページ内のすべての動画タイルを取得する
  */
 function getAllVideoTiles() {
   const selector = VIDEO_TILE_SELECTORS.join(',');
   return document.querySelectorAll(selector);
+}
+
+/**
+ * 現在の設定に基づいたアクティブなキーワードリストを取得する
+ */
+function getActiveKeywords() {
+  const { DEFAULT_KEYWORDS } = window.YouTubeSafeKeywords;
+  const categoryNames = {
+    violence: '暴力系',
+    extreme: '過激エンタメ',
+    kids_unsafe: '子ども向け不適切',
+    adult: '大人向け',
+    inappropriate: '不適切表現'
+  };
+
+  let activeKeywords = [];
+  for (const [cat, enabled] of Object.entries(settings.categories)) {
+    if (enabled && DEFAULT_KEYWORDS[cat]) {
+      const catName = categoryNames[cat] || cat;
+      const keywordsWithCat = DEFAULT_KEYWORDS[cat].map(kw => ({ kw, reason: `カテゴリ: ${catName} (${kw})` }));
+      activeKeywords = activeKeywords.concat(keywordsWithCat);
+    }
+  }
+
+  if (customKeywords && customKeywords.blacklist) {
+    const customWithCat = customKeywords.blacklist.map(kw => ({ kw, reason: `カスタムブラックリスト: ${kw}` }));
+    activeKeywords = activeKeywords.concat(customWithCat);
+  }
+
+  return activeKeywords;
+}
+
+/**
+ * コメントをフィルタリングする
+ */
+function filterComments() {
+  if (!settings || !settings.enabled || !settings.filter_comments || isBlockedByTime) {
+    const hiddenComments = document.querySelectorAll('.yt-safe-comment-hidden');
+    hiddenComments.forEach(c => {
+      c.classList.remove('yt-safe-comment-hidden');
+      const text = c.querySelector('#content-text');
+      if (text) text.style.display = '';
+    });
+    return;
+  }
+
+  const activeKeywords = getActiveKeywords();
+  const whitelist = (customKeywords && customKeywords.whitelist) ? customKeywords.whitelist : [];
+
+  const commentSelector = COMMENT_SELECTORS.join(',');
+  const comments = document.querySelectorAll(commentSelector);
+
+  comments.forEach(comment => {
+    if (comment.hasAttribute('data-yt-safe-checked')) return;
+
+    const textElement = comment.querySelector('#content-text');
+    if (!textElement) return;
+
+    const text = textElement.textContent.trim();
+    if (!text) return;
+
+    // ホワイトリスト
+    const isWhitelisted = whitelist.some(kw => text.toLowerCase().includes(kw.toLowerCase()));
+    if (isWhitelisted) {
+      comment.setAttribute('data-yt-safe-checked', 'true');
+      return;
+    }
+
+    // ブラックリスト
+    const matched = activeKeywords.find(item => text.toLowerCase().includes(item.kw.toLowerCase()));
+
+    if (matched) {
+      console.log(`[YouTube Safe] Comment Blocked: "${text.substring(0, 20)}..." (Reason: ${matched.reason})`);
+      comment.classList.add('yt-safe-comment-hidden');
+      comment.setAttribute('data-yt-safe-reason', matched.reason);
+      
+      // コメントのテキスト要素を非表示にする（CSSで制御可能だが、ここでは直接制御）
+      textElement.style.display = 'none';
+      
+      if (!comment.querySelector('.yt-safe-comment-placeholder')) {
+        const placeholder = document.createElement('div');
+        placeholder.className = 'yt-safe-comment-placeholder';
+        placeholder.textContent = '不適切な表現が含まれるため、保護者により非表示にされました';
+        textElement.parentNode.insertBefore(placeholder, textElement);
+      }
+    }
+
+    comment.setAttribute('data-yt-safe-checked', 'true');
+  });
 }
 
 /**
@@ -58,36 +155,7 @@ async function filterTiles() {
   }
 
   const { storage } = window.YS_STORAGE;
-  const { DEFAULT_KEYWORDS } = window.YouTubeSafeKeywords;
-
-  // カテゴリ名の日本語マッピング
-  const categoryNames = {
-    violence: '暴力系',
-    extreme: '過激エンタメ',
-    kids_unsafe: '子ども向け不適切',
-    adult: '大人向け',
-    inappropriate: '不適切表現'
-  };
-
-  // フィルタリング対象の全キーワードを構築（カテゴリ情報も保持）
-  let activeKeywords = [];
-  
-  // カテゴリ別デフォルトキーワード
-  for (const [cat, enabled] of Object.entries(settings.categories)) {
-    if (enabled && DEFAULT_KEYWORDS[cat]) {
-      const catName = categoryNames[cat] || cat;
-      const keywordsWithCat = DEFAULT_KEYWORDS[cat].map(kw => ({ kw, reason: `カテゴリ: ${catName} (${kw})` }));
-      activeKeywords = activeKeywords.concat(keywordsWithCat);
-    }
-  }
-
-  // カスタムブラックリスト
-  if (customKeywords && customKeywords.blacklist) {
-    const customWithCat = customKeywords.blacklist.map(kw => ({ kw, reason: `カスタムブラックリスト: ${kw}` }));
-    activeKeywords = activeKeywords.concat(customWithCat);
-  }
-
-  // ホワイトリスト (除外)
+  const activeKeywords = getActiveKeywords();
   const whitelist = (customKeywords && customKeywords.whitelist) ? customKeywords.whitelist : [];
 
   const tiles = getAllVideoTiles();
@@ -419,7 +487,20 @@ function recheckAllTiles() {
     tile.removeAttribute('data-yt-safe-checked');
     tile.removeAttribute('data-yt-safe-ai-checked');
   });
+
+  const commentSelector = COMMENT_SELECTORS.join(',');
+  const comments = document.querySelectorAll(commentSelector);
+  comments.forEach(comment => {
+    comment.classList.remove('yt-safe-comment-hidden');
+    comment.removeAttribute('data-yt-safe-checked');
+    const text = comment.querySelector('#content-text');
+    if (text) text.style.display = '';
+    const placeholder = comment.querySelector('.yt-safe-comment-placeholder');
+    if (placeholder) placeholder.remove();
+  });
+
   filterTiles();
+  filterComments();
 }
 
 /**
@@ -457,9 +538,13 @@ async function init() {
 
   // フィルタリング開始
   filterTiles();
+  filterComments();
 
   // デバウンスされたフィルタリング関数
-  const debouncedFilter = debounce(() => filterTiles(), 200);
+  const debouncedFilter = debounce(() => {
+    filterTiles();
+    filterComments();
+  }, 200);
 
   const observer = new MutationObserver(() => debouncedFilter());
   observer.observe(document.body, { childList: true, subtree: true });
