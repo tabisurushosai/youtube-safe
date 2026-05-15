@@ -36,6 +36,7 @@ const elements = {
   historyBody: document.getElementById('history-body'),
   showMoreHistoryBtn: document.getElementById('show-more-history'),
   exportCsvBtn: document.getElementById('export-csv'),
+  clearHistoryBtn: document.getElementById('clear-history'),
   status: document.getElementById('status')
 };
 
@@ -276,6 +277,18 @@ const exportToCSV = async () => {
 };
 
 /**
+ * Clear all block history
+ */
+const clearHistory = async () => {
+  if (confirm('全てのブロック履歴を消去しますか？（この操作は取り消せません）')) {
+    await storage.clearBlockHistory();
+    fullHistory = [];
+    renderHistory();
+    showStatus('履歴を消去しました');
+  }
+};
+
+/**
  * Show status message
  */
 const showStatus = (message) => {
@@ -349,6 +362,7 @@ for (const checkbox of Object.values(elements.categories)) {
 elements.addBlacklistBtn.onclick = () => addKeyword('blacklist');
 elements.addWhitelistBtn.onclick = () => addKeyword('whitelist');
 elements.exportCsvBtn.onclick = exportToCSV;
+elements.clearHistoryBtn.onclick = clearHistory;
 elements.showMoreHistoryBtn.onclick = () => {
   currentHistoryLimit += 50;
   renderHistory();
