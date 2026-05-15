@@ -60,19 +60,31 @@ async function filterTiles() {
   const { storage } = window.YS_STORAGE;
   const { DEFAULT_KEYWORDS } = window.YouTubeSafeKeywords;
 
-  // フィルタリング対象の全キーワードを構築
+  // カテゴリ名の日本語マッピング
+  const categoryNames = {
+    violence: '暴力系',
+    extreme: '過激エンタメ',
+    kids_unsafe: '子ども向け不適切',
+    adult: '大人向け',
+    inappropriate: '不適切表現'
+  };
+
+  // フィルタリング対象の全キーワードを構築（カテゴリ情報も保持）
   let activeKeywords = [];
   
   // カテゴリ別デフォルトキーワード
   for (const [cat, enabled] of Object.entries(settings.categories)) {
     if (enabled && DEFAULT_KEYWORDS[cat]) {
-      activeKeywords = activeKeywords.concat(DEFAULT_KEYWORDS[cat]);
+      const catName = categoryNames[cat] || cat;
+      const keywordsWithCat = DEFAULT_KEYWORDS[cat].map(kw => ({ kw, reason: `カテゴリ: ${catName} (${kw})` }));
+      activeKeywords = activeKeywords.concat(keywordsWithCat);
     }
   }
 
   // カスタムブラックリスト
   if (customKeywords && customKeywords.blacklist) {
-    activeKeywords = activeKeywords.concat(customKeywords.blacklist);
+    const customWithCat = customKeywords.blacklist.map(kw => ({ kw, reason: `カスタムブラックリスト: ${kw}` }));
+    activeKeywords = activeKeywords.concat(customWithCat);
   }
 
   // ホワイトリスト (除外)
@@ -133,14 +145,13 @@ async function filterTiles() {
     }
 
     // ブラックリストチェック
-    const matchedKeyword = activeKeywords.find(keyword => {
-      const lowerKeyword = keyword.toLowerCase();
+    const matched = activeKeywords.find(item => {
+      const lowerKeyword = item.kw.toLowerCase();
       return title.toLowerCase().includes(lowerKeyword) || channel.toLowerCase().includes(lowerKeyword);
     });
 
-    if (matchedKeyword) {
-      const reason = `キーワード一致: ${matchedKeyword}`;
-      blockElement(tile, title, channel, reason, isMainWatchPage);
+    if (matched) {
+      blockElement(tile, title, channel, matched.reason, isMainWatchPage);
     } else if (isMainWatchPage && settings.ai_mode) {
       // watchページでキーワードにヒットしなかった場合、AI判定を即座に行う
       checkAIForWatchPage(tile, title, channel);
