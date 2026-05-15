@@ -29,6 +29,7 @@
         "https://m.youtube.com/*"
       ],
       "js": [
+        "lib/keywords.js",
         "content/filter.js"
       ],
       "css": [

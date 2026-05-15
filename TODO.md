@@ -11,9 +11,9 @@
 ## Phase 2: キーワードフィルタ
 - [x] T005: lib/keywords.js でカテゴリ別デフォルトキーワード(暴力/過激/大人向け/不適切子ども向け)を定義
 - [x] T006: filter.js で YouTube の動画タイル DOM 要素を querySelectorAll で取得
-- [ ] T007: タイトルとチャンネル名にキーワードマッチでタイル非表示
-- [ ] T008: filter.css でブロック表示(「保護者により非表示」)
-- [ ] T009: MutationObserver でページ遷移・追加読み込み時も継続フィルタ
+- [x] T007: タイトルとチャンネル名にキーワードマッチでタイル非表示
+- [x] T008: filter.css でブロック表示(「保護者により非表示」)
+- [x] T009: MutationObserver でページ遷移・追加読み込み時も継続フィルタ
 
 ## Phase 3: ストレージ
 - [ ] T010: lib/storage.js で chrome.storage.sync ラッパー

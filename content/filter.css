@@ -1,0 +1,29 @@
+/**
+ * YouTube Safe Filter - ブロック表示用スタイル
+ */
+
+/* 完全に非表示にする場合 */
+.yt-safe-hidden {
+  display: none !important;
+}
+
+/* 「保護者により非表示」プレースホルダー */
+.yt-safe-blocked-placeholder {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background-color: #f0f0f0;
+  border: 2px dashed #ccc;
+  border-radius: 12px;
+  color: #888;
+  font-size: 0.9em;
+  padding: 20px;
+  margin: 10px;
+  min-height: 100px;
+  text-align: center;
+}
+
+.yt-safe-blocked-placeholder::before {
+  content: "🛡️ 保護者により非表示";
+  font-weight: bold;
+}
