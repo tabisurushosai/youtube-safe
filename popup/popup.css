@@ -134,3 +134,82 @@ input:checked + .slider:before {
 .slider.round:before {
   border-radius: 50%;
 }
+
+/* Passcode Modal for Popup */
+#yt-safe-passcode-modal {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  background-color: rgba(0, 0, 0, 0.85);
+  z-index: 100;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  color: white;
+  font-family: 'Helvetica Neue', Arial, sans-serif;
+}
+
+.yt-safe-passcode-content {
+  background: #2a2a2a;
+  padding: 15px;
+  border-radius: 8px;
+  box-shadow: 0 4px 15px rgba(0,0,0,0.5);
+  width: 240px;
+  text-align: center;
+}
+
+.yt-safe-passcode-content h2 {
+  font-size: 16px;
+  margin: 0 0 15px 0;
+}
+
+.yt-safe-passcode-content input {
+  width: 100%;
+  padding: 8px;
+  margin-bottom: 15px;
+  border-radius: 4px;
+  border: 1px solid #444;
+  background: #333;
+  color: white;
+  font-size: 18px;
+  text-align: center;
+  letter-spacing: 0.1em;
+  box-sizing: border-box;
+}
+
+.yt-safe-passcode-buttons {
+  display: flex;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.yt-safe-passcode-buttons button {
+  flex: 1;
+  padding: 8px;
+  border-radius: 4px;
+  border: none;
+  cursor: pointer;
+  font-weight: bold;
+  font-size: 12px;
+  width: auto;
+}
+
+.yt-safe-passcode-submit {
+  background-color: #4caf50;
+  color: white !important;
+}
+
+.yt-safe-passcode-submit:hover {
+  background-color: #45a049;
+}
+
+.yt-safe-passcode-cancel {
+  background-color: #555;
+  color: white !important;
+}
+
+.yt-safe-passcode-cancel:hover {
+  background-color: #666;
+}

@@ -27,9 +27,72 @@ const loadState = async () => {
  * Toggle enabled state
  */
 const toggleEnabled = async () => {
-  const enabled = elements.enabled.checked;
-  await storage.updateSettings({ enabled });
+  const settings = await storage.getSettings();
+  const newState = elements.enabled.checked;
+
+  // If disabling and passcode is set, require it
+  if (!newState && settings.passcode) {
+    // Revert checkbox immediately until verified
+    elements.enabled.checked = true;
+
+    showPasscodeModal(async (passcode) => {
+      if (passcode === settings.passcode) {
+        elements.enabled.checked = false;
+        await storage.updateSettings({ enabled: false });
+        return true;
+      } else {
+        alert('パスコードが違います');
+        return false;
+      }
+    });
+  } else {
+    await storage.updateSettings({ enabled: newState });
+  }
 };
+
+/**
+ * Show passcode modal (Duplicated/adapted from content/filter.js for simplicity)
+ */
+function showPasscodeModal(onVerify) {
+  if (document.getElementById('yt-safe-passcode-modal')) return;
+
+  const modal = document.createElement('div');
+  modal.id = 'yt-safe-passcode-modal';
+  modal.innerHTML = `
+    <div class="yt-safe-passcode-content">
+      <h2>保護者パスコード</h2>
+      <input type="password" id="yt-safe-passcode-input" placeholder="****" maxlength="8">
+      <div class="yt-safe-passcode-buttons">
+        <button class="yt-safe-passcode-cancel" id="yt-safe-passcode-cancel">中止</button>
+        <button class="yt-safe-passcode-submit" id="yt-safe-passcode-submit">OK</button>
+      </div>
+    </div>
+  `;
+  document.body.appendChild(modal);
+
+  const input = document.getElementById('yt-safe-passcode-input');
+  input.focus();
+
+  const close = () => modal.remove();
+
+  const verify = async () => {
+    const success = await onVerify(input.value);
+    if (success) {
+      close();
+    } else {
+      input.value = '';
+      input.focus();
+    }
+  };
+
+  document.getElementById('yt-safe-passcode-cancel').onclick = close;
+  document.getElementById('yt-safe-passcode-submit').onclick = verify;
+
+  input.onkeydown = (e) => {
+    if (e.key === 'Enter') verify();
+    if (e.key === 'Escape') close();
+  };
+}
 
 /**
  * Open options page
