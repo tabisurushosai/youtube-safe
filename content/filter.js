@@ -234,6 +234,17 @@ function recheckAllTiles() {
 }
 
 /**
+ * デバウンス関数
+ */
+function debounce(func, wait) {
+  let timeout;
+  return function(...args) {
+    clearTimeout(timeout);
+    timeout = setTimeout(() => func.apply(this, args), wait);
+  };
+}
+
+/**
  * 初期化と監視
  */
 async function init() {
@@ -258,7 +269,10 @@ async function init() {
   // フィルタリング開始
   filterTiles();
 
-  const observer = new MutationObserver(() => filterTiles());
+  // デバウンスされたフィルタリング関数
+  const debouncedFilter = debounce(() => filterTiles(), 200);
+
+  const observer = new MutationObserver(() => debouncedFilter());
   observer.observe(document.body, { childList: true, subtree: true });
 
   // ストレージの変更を監視してリアルタイム反映
