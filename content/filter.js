@@ -16,7 +16,8 @@ const VIDEO_TILE_SELECTORS = [
   'ytd-video-renderer',            // 検索結果
   'ytd-compact-video-renderer',    // サイドバー(関連動画)
   'ytd-grid-video-renderer',       // チャンネルページなどのグリッド
-  'ytd-reel-item-renderer'         // ショート動画(一部)
+  'ytd-reel-item-renderer',        // ショート動画(サムネイル)
+  'ytd-reel-video-renderer'        // ショート動画(プレイヤー)
 ];
 
 /**
@@ -66,11 +67,16 @@ async function filterTiles() {
   tiles.forEach(tile => {
     if (tile.hasAttribute('data-yt-safe-checked')) return;
 
-    const titleElement = tile.querySelector('#video-title, #video-title-link, .title');
-    const channelElement = tile.querySelector('#text.ytd-channel-name, #channel-name, .ytd-channel-name');
+    // タイトル要素の探索 (Shorts等も含めて広範に)
+    const titleElement = tile.querySelector('#video-title, #video-title-link, .title, #headline, yt-formatted-string.title, h2.title');
+    // チャンネル要素の探索
+    const channelElement = tile.querySelector('#text.ytd-channel-name, #channel-name, .ytd-channel-name, #channel-title, yt-formatted-string#text, .reels-video-player-view-model-public-user-info-view-model-text');
 
     const title = titleElement ? titleElement.textContent.trim() : '';
     const channel = channelElement ? channelElement.textContent.trim() : '';
+
+    // タイトルもチャンネルも取れない場合はスキップ（まだロードされていない可能性がある）
+    if (!title && !channel) return;
 
     // ホワイトリストチェック
     const isWhitelisted = whitelist.some(item => 
@@ -119,8 +125,8 @@ async function filterTiles() {
         batch.forEach(tile => tile.setAttribute('data-yt-safe-ai-checked', 'pending'));
 
         const videoData = batch.map(tile => {
-          const titleElement = tile.querySelector('#video-title, #video-title-link, .title');
-          const channelElement = tile.querySelector('#text.ytd-channel-name, #channel-name, .ytd-channel-name');
+          const titleElement = tile.querySelector('#video-title, #video-title-link, .title, #headline, yt-formatted-string.title, h2.title');
+          const channelElement = tile.querySelector('#text.ytd-channel-name, #channel-name, .ytd-channel-name, #channel-title, yt-formatted-string#text, .reels-video-player-view-model-public-user-info-view-model-text');
           return {
             title: titleElement ? titleElement.textContent.trim() : '',
             channel: channelElement ? channelElement.textContent.trim() : ''
@@ -135,6 +141,7 @@ async function filterTiles() {
                 console.log(`[YouTube Safe] AI Blocked: "${videoData[index].title}"`);
                 tile.classList.add('yt-safe-hidden');
                 storage.incrementBlockedCount();
+                storage.incrementStat('aiBlockedCount');
                 storage.addBlockHistory({ 
                   title: videoData[index].title, 
                   channel: videoData[index].channel, 

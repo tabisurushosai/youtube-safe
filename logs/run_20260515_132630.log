@@ -168,3 +168,14 @@ gemini終了コード: 0
 YOLO mode is enabled. All tool calls will be automatically approved.
 YOLO mode is enabled. All tool calls will be automatically approved.
 Ripgrep is not available. Falling back to GrepTool.
+T043: MutationObserver のデバウンス処理を実装し、パフォーマンスを改善しました。
+gemini終了コード: 0
+✓ 進捗あり: 6d187e042447da274ae74d80227d78ede955f78a
+
+===== [youtube-safe] 反復 18 : 2026年 5月15日 金曜日 13時49分58秒 JST =====
+残タスク数: 2
+YOLO mode is enabled. All tool calls will be automatically approved.
+YOLO mode is enabled. All tool calls will be automatically approved.
+Ripgrep is not available. Falling back to GrepTool.
+(node:5873) [DEP0190] DeprecationWarning: Passing args to a child process with shell option true can lead to security vulnerabilities, as the arguments are not escaped, only concatenated.
+(Use `node --trace-deprecation ...` to show where the warning was created)

@@ -28,6 +28,8 @@ const elements = {
   addBlacklistBtn: document.getElementById('add-blacklist'),
   addWhitelistBtn: document.getElementById('add-whitelist'),
   statsCount: document.getElementById('stats-count'),
+  aiBlockedCount: document.getElementById('ai-blocked-count'),
+  aiTotalCount: document.getElementById('ai-total-count'),
   weeklyChart: document.getElementById('weekly-chart'),
   weeklyLabels: document.getElementById('weekly-labels'),
   historyBody: document.getElementById('history-body'),
@@ -75,6 +77,8 @@ const loadSettings = async () => {
 
   // Stats
   elements.statsCount.textContent = `${today.blockedCount} 件`;
+  elements.aiBlockedCount.textContent = today.aiBlockedCount || 0;
+  elements.aiTotalCount.textContent = today.aiCount || 0;
   renderWeeklyChart(history);
 
   // History
