@@ -114,6 +114,10 @@ async function filterTiles() {
       const batchSize = 10;
       for (let i = 0; i < unblockedTiles.length; i += batchSize) {
         const batch = unblockedTiles.slice(i, i + batchSize);
+        
+        // 重複リクエスト防止のため、送信直前にpending状態にする
+        batch.forEach(tile => tile.setAttribute('data-yt-safe-ai-checked', 'pending'));
+
         const videoData = batch.map(tile => {
           const titleElement = tile.querySelector('#video-title, #video-title-link, .title');
           const channelElement = tile.querySelector('#text.ytd-channel-name, #channel-name, .ytd-channel-name');
