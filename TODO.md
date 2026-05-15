@@ -3,7 +3,7 @@
 各タスクを上から1個ずつ消化。SPEC.md v1_0 参照。
 
 ## Phase 1: 拡張機能スケルトン
-- [ ] T001: manifest.json を Manifest V3 で作成
+- [x] T001: manifest.json を Manifest V3 で作成
 - [ ] T002: icons/ にダミーアイコン (16/48/128px、シンプルな盾マーク)
 - [ ] T003: content/filter.js で「console.log('loaded')」だけの最小スクリプト
 - [ ] T004: 拡張機能をChromeで読み込めることを README に手順記載
