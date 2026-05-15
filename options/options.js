@@ -167,12 +167,38 @@ const renderHistory = (history) => {
     const tr = document.createElement('tr');
     tr.style.borderBottom = '1px solid #f9f9f9';
     const date = new Date(entry.timestamp).toLocaleString('ja-JP');
+    
+    // 操作ボタン
+    const actionTd = document.createElement('td');
+    actionTd.style.padding = '8px';
+    
+    if (entry.channel) {
+      const whitelistBtn = document.createElement('button');
+      whitelistBtn.textContent = 'チャンネルを許可';
+      whitelistBtn.style.fontSize = '10px';
+      whitelistBtn.onclick = async () => {
+        if (confirm(`「${entry.channel}」チャンネルをホワイトリストに追加しますか？`)) {
+          const customKeywords = await storage.getCustomKeywords();
+          if (!customKeywords.whitelist.includes(entry.channel)) {
+            customKeywords.whitelist.push(entry.channel);
+            await storage.setCustomKeywords(customKeywords);
+            await loadSettings();
+            showStatus('チャンネルを許可しました');
+          } else {
+            showStatus('既に追加されています');
+          }
+        }
+      };
+      actionTd.appendChild(whitelistBtn);
+    }
+
     tr.innerHTML = `
       <td style="padding: 8px; font-size: 12px; color: #666;">${date}</td>
       <td style="padding: 8px; font-size: 12px; max-width: 150px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;" title="${entry.title}">${entry.title}</td>
       <td style="padding: 8px; font-size: 12px; max-width: 100px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;" title="${entry.channel || ''}">${entry.channel || '-'}</td>
       <td style="padding: 8px; font-size: 12px; color: #d32f2f;">${entry.reason}</td>
     `;
+    tr.appendChild(actionTd);
     elements.historyBody.appendChild(tr);
   });
 };
