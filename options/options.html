@@ -1,0 +1,83 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8">
+  <title>YouTube Safe 設定</title>
+  <link rel="stylesheet" href="options.css">
+</head>
+<body>
+  <div class="container">
+    <h1>YouTube Safe 設定</h1>
+
+    <section>
+      <h2>基本設定</h2>
+      <label>
+        <input type="checkbox" id="enabled">
+        フィルタを有効にする
+      </label>
+    </section>
+
+    <section>
+      <h2>フィルタカテゴリ</h2>
+      <p>非表示にしたいカテゴリにチェックを入れてください。</p>
+      <div id="categories">
+        <label>
+          <input type="checkbox" id="cat-violence">
+          暴力系 (殺人、銃、血など)
+        </label><br>
+        <label>
+          <input type="checkbox" id="cat-extreme">
+          過激エンタメ (ドッキリ、炎上、喧嘩など)
+        </label><br>
+        <label>
+          <input type="checkbox" id="cat-kids_unsafe">
+          不適切な子ども向け (エルサゲートなど)
+        </label><br>
+        <label>
+          <input type="checkbox" id="cat-adult">
+          大人向け (18禁、酒、ギャンブルなど)
+        </label><br>
+        <label>
+          <input type="checkbox" id="cat-inappropriate">
+          不適切な言葉 (暴言、死ねなど)
+        </label>
+      </div>
+    </section>
+
+    <section id="custom-keywords-section">
+      <h2>カスタムキーワード</h2>
+      <div class="keywords-list">
+        <h3>ブラックリスト</h3>
+        <ul id="blacklist"></ul>
+        <input type="text" id="new-blacklist-item" placeholder="キーワードを追加">
+        <button id="add-blacklist">追加</button>
+      </div>
+      <div class="keywords-list">
+        <h3>ホワイトリスト (常に表示)</h3>
+        <ul id="whitelist"></ul>
+        <input type="text" id="new-whitelist-item" placeholder="チャンネル名など">
+        <button id="add-whitelist">追加</button>
+      </div>
+    </section>
+
+    <section>
+      <h2>視聴時間制限</h2>
+      <label>
+        1日の視聴制限時間 (分):
+        <input type="number" id="time-limit" min="0" step="1" value="0">
+      </label>
+      <p class="help-text">※ 0 は制限なし</p>
+    </section>
+
+    <section>
+      <h2>今日のブロック数</h2>
+      <p id="stats-count">0 件</p>
+    </section>
+
+    <div class="status" id="status"></div>
+  </div>
+
+  <script src="../lib/storage.js"></script>
+  <script src="options.js"></script>
+</body>
+</html>
