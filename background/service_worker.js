@@ -7,8 +7,9 @@
 // Import storage and AI helper
 importScripts('../lib/storage.js', '../lib/ai.js');
 
-const { storage } = window.YS_STORAGE || {};
-const { ai } = window.YS_AI || {};
+// Service Worker does not have 'window'. Global objects are attached to 'self'.
+const storageHelper = typeof YS_STORAGE !== 'undefined' ? YS_STORAGE.storage : self.YS_STORAGE.storage;
+const aiHelper = typeof YS_AI !== 'undefined' ? YS_AI.ai : self.YS_AI.ai;
 
 /**
  * Handle messages from content scripts
@@ -27,7 +28,7 @@ chrome.runtime.onMessage.addListener((request, sender, sendResponse) => {
  * Handle batch AI check
  */
 async function handleAICheckBatch(videos) {
-  const settings = await YS_STORAGE.storage.getSettings();
+  const settings = await storageHelper.getSettings();
   if (!settings.ai_mode || !settings.ai_api_key) {
     return videos.map(() => ({ suitable: true }));
   }
@@ -53,7 +54,7 @@ async function handleAICheckBatch(videos) {
 
   if (toAnalyze.length === 0) return results;
 
-  const { today } = await YS_STORAGE.storage.getStats();
+  const { today } = await storageHelper.getStats();
 
   // 1日10件制限 (無料版のみ)
   if (!settings.is_premium && today.aiCount >= 10) {
@@ -62,7 +63,7 @@ async function handleAICheckBatch(videos) {
   }
 
   try {
-    const aiResults = await YS_AI.ai.analyzeVideos(toAnalyze, {
+    const aiResults = await aiHelper.analyzeVideos(toAnalyze, {
       apiKey: settings.ai_api_key,
       model: settings.ai_model,
       strictness: settings.ai_strictness
@@ -81,7 +82,7 @@ async function handleAICheckBatch(videos) {
 
     // Update stats (batch size)
     for (let i = 0; i < toAnalyze.length; i++) {
-      await YS_STORAGE.storage.incrementStat('aiCount');
+      await storageHelper.incrementStat('aiCount');
     }
 
     return results;
@@ -96,11 +97,11 @@ async function handleAICheckBatch(videos) {
  * Handle heartbeat to track time
  */
 async function handleHeartbeat(tabId) {
-  const settings = await YS_STORAGE.storage.getSettings();
+  const settings = await storageHelper.getSettings();
   if (settings.time_limit <= 0) return;
 
-  await YS_STORAGE.storage.incrementStat('timeUsed');
-  const { today } = await YS_STORAGE.storage.getStats();
+  await storageHelper.incrementStat('timeUsed');
+  const { today } = await storageHelper.getStats();
 
   if (today.timeUsed >= settings.time_limit) {
     chrome.tabs.sendMessage(tabId, { type: 'BLOCK_TIME_EXCEEDED' });
