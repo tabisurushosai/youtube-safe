@@ -1,4 +1,10 @@
-console.log('YouTube Safe Filter loaded');
+/**
+ * YouTube Safe Filter - Content Script
+ */
+
+let settings = null;
+let customKeywords = null;
+let isBlockedByTime = false;
 
 /**
  * YouTubeの動画タイル要素のセレクタ
@@ -22,69 +28,138 @@ function getAllVideoTiles() {
 /**
  * 動画タイルをフィルタリングする
  */
-function filterTiles() {
-  const keywords = window.YouTubeSafeKeywords ? window.YouTubeSafeKeywords.getAllKeywords() : [];
-  if (keywords.length === 0) return;
+async function filterTiles() {
+  if (!settings || !settings.enabled || isBlockedByTime) return;
+
+  const { storage } = window.YS_STORAGE;
+  const { DEFAULT_KEYWORDS } = window.YouTubeSafeKeywords;
+
+  // フィルタリング対象の全キーワードを構築
+  let activeKeywords = [];
+  
+  // カテゴリ別デフォルトキーワード
+  for (const [cat, enabled] of Object.entries(settings.categories)) {
+    if (enabled && DEFAULT_KEYWORDS[cat]) {
+      activeKeywords = activeKeywords.concat(DEFAULT_KEYWORDS[cat]);
+    }
+  }
+
+  // カスタムブラックリスト
+  if (customKeywords && customKeywords.blacklist) {
+    activeKeywords = activeKeywords.concat(customKeywords.blacklist);
+  }
+
+  // ホワイトリスト (除外)
+  const whitelist = (customKeywords && customKeywords.whitelist) ? customKeywords.whitelist : [];
 
   const tiles = getAllVideoTiles();
 
   tiles.forEach(tile => {
-    // すでに処理済みの場合はスキップ (属性で管理)
     if (tile.hasAttribute('data-yt-safe-checked')) return;
 
-    // タイトルとチャンネル名を取得
-    // セレクタはYouTubeの仕様変更により変わる可能性があるため、複数の候補を確認
     const titleElement = tile.querySelector('#video-title, #video-title-link, .title');
     const channelElement = tile.querySelector('#text.ytd-channel-name, #channel-name, .ytd-channel-name');
 
     const title = titleElement ? titleElement.textContent.trim() : '';
     const channel = channelElement ? channelElement.textContent.trim() : '';
 
-    // キーワードマッチング (大文字小文字を区別しない)
-    const isMatch = keywords.some(keyword => {
+    // ホワイトリストチェック
+    const isWhitelisted = whitelist.some(item => 
+      title.toLowerCase().includes(item.toLowerCase()) || 
+      channel.toLowerCase().includes(item.toLowerCase())
+    );
+
+    if (isWhitelisted) {
+      tile.setAttribute('data-yt-safe-checked', 'true');
+      return;
+    }
+
+    // ブラックリストチェック
+    const isMatch = activeKeywords.some(keyword => {
       const lowerKeyword = keyword.toLowerCase();
       return title.toLowerCase().includes(lowerKeyword) || channel.toLowerCase().includes(lowerKeyword);
     });
 
     if (isMatch) {
       console.log(`[YouTube Safe] Blocked: "${title}" in channel "${channel}"`);
-      
-      // 非表示にする (CSSクラスを適用)
       tile.classList.add('yt-safe-hidden');
       
-      // オプション: プレースホルダーを挿入する場合
-      // const placeholder = document.createElement('div');
-      // placeholder.className = 'yt-safe-blocked-placeholder';
-      // tile.parentNode.insertBefore(placeholder, tile);
+      // 統計を増やす
+      storage.incrementBlockedCount();
     }
 
-    // 処理済みフラグを立てる
     tile.setAttribute('data-yt-safe-checked', 'true');
   });
 }
 
 /**
- * MutationObserverの初期化
+ * 時間制限によるブロック表示
  */
-function initObserver() {
-  // 初回実行
+function showTimeBlockOverlay() {
+  if (document.getElementById('yt-safe-time-block')) return;
+
+  const overlay = document.createElement('div');
+  overlay.id = 'yt-safe-time-block';
+  overlay.innerHTML = `
+    <div class="yt-safe-overlay-content">
+      <img src="${chrome.runtime.getURL('icons/icon.svg')}" width="64">
+      <h1>今日の視聴時間は終了しました</h1>
+      <p>保護者の方に相談してください。</p>
+      <button id="yt-safe-unlock-btn">パスコードで解除 (保護者用)</button>
+    </div>
+  `;
+  document.body.appendChild(overlay);
+  document.body.classList.add('yt-safe-body-blocked');
+
+  document.getElementById('yt-safe-unlock-btn').onclick = async () => {
+    const passcode = prompt('パスコードを入力してください:');
+    const settings = await window.YS_STORAGE.storage.getSettings();
+    if (passcode === settings.passcode) {
+      isBlockedByTime = false;
+      overlay.remove();
+      document.body.classList.remove('yt-safe-body-blocked');
+      // 一時的に制限を無効化するなどの処理が必要だが、とりあえず消すだけ
+    } else {
+      alert('パスコードが違います');
+    }
+  };
+}
+
+/**
+ * 初期化と監視
+ */
+async function init() {
+  const { storage } = window.YS_STORAGE;
+  settings = await storage.getSettings();
+  customKeywords = await storage.getCustomKeywords();
+  const stats = await storage.getStats();
+
+  // すでに時間を超過しているかチェック
+  if (settings.time_limit > 0 && stats.timeUsed >= settings.time_limit) {
+    isBlockedByTime = true;
+    showTimeBlockOverlay();
+  }
+
+  // フィルタリング開始
   filterTiles();
 
-  // DOMの変化を監視
-  const observer = new MutationObserver((mutations) => {
-    // 変化があったらフィルタリングを実行 (デバウンス的な考慮が必要になる可能性あり)
-    filterTiles();
-  });
+  const observer = new MutationObserver(() => filterTiles());
+  observer.observe(document.body, { childList: true, subtree: true });
 
-  observer.observe(document.body, {
-    childList: true,
-    subtree: true
+  // ハートビート開始 (1分おき)
+  setInterval(() => {
+    if (settings.enabled && !isBlockedByTime) {
+      chrome.runtime.sendMessage({ type: 'HEARTBEAT' });
+    }
+  }, 60000);
+
+  // メッセージ受信
+  chrome.runtime.onMessage.addListener((message) => {
+    if (message.type === 'BLOCK_TIME_EXCEEDED') {
+      isBlockedByTime = true;
+      showTimeBlockOverlay();
+    }
   });
 }
 
-// 実行
-if (document.readyState === 'loading') {
-  document.addEventListener('DOMContentLoaded', initObserver);
-} else {
-  initObserver();
-}
+init();
