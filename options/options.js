@@ -27,6 +27,8 @@ const elements = {
   addBlacklistBtn: document.getElementById('add-blacklist'),
   addWhitelistBtn: document.getElementById('add-whitelist'),
   statsCount: document.getElementById('stats-count'),
+  historyBody: document.getElementById('history-body'),
+  exportCsvBtn: document.getElementById('export-csv'),
   status: document.getElementById('status')
 };
 
@@ -59,6 +61,30 @@ const loadSettings = async () => {
 
   // Stats
   elements.statsCount.textContent = `${stats.blockedCount} 件`;
+
+  // History
+  const history = await storage.getBlockHistory();
+  renderHistory(history);
+};
+
+/**
+ * Render block history
+ */
+const renderHistory = (history) => {
+  elements.historyBody.innerHTML = '';
+  // Show last 50 entries, newest first
+  const sorted = [...history].reverse().slice(0, 50);
+  sorted.forEach(entry => {
+    const tr = document.createElement('tr');
+    tr.style.borderBottom = '1px solid #f9f9f9';
+    const date = new Date(entry.timestamp).toLocaleString('ja-JP');
+    tr.innerHTML = `
+      <td style="padding: 8px; font-size: 12px; color: #666;">${date}</td>
+      <td style="padding: 8px; font-size: 12px; max-width: 200px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;" title="${entry.title}">${entry.title}</td>
+      <td style="padding: 8px; font-size: 12px; color: #d32f2f;">${entry.reason}</td>
+    `;
+    elements.historyBody.appendChild(tr);
+  });
 };
 
 /**
@@ -83,6 +109,39 @@ const saveSettings = async () => {
 
   await storage.updateSettings(settings);
   showStatus('設定を保存しました');
+};
+
+/**
+ * Export history as CSV
+ */
+const exportToCSV = async () => {
+  const history = await storage.getBlockHistory();
+  if (history.length === 0) {
+    showStatus('履歴がありません');
+    return;
+  }
+
+  let csvContent = '\uFEFF'; // BOM for Excel
+  csvContent += '日時,タイトル,チャンネル,理由\n';
+  history.forEach(entry => {
+    const date = new Date(entry.timestamp).toLocaleString('ja-JP');
+    const row = [
+      `"${date}"`,
+      `"${entry.title.replace(/"/g, '""')}"`,
+      `"${entry.channel.replace(/"/g, '""')}"`,
+      `"${entry.reason.replace(/"/g, '""')}"`
+    ].join(',');
+    csvContent += row + '\n';
+  });
+
+  const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' });
+  const url = URL.createObjectURL(blob);
+  const link = document.createElement('a');
+  link.setAttribute('href', url);
+  link.setAttribute('download', `youtube-safe-history-${new Date().toISOString().split('T')[0]}.csv`);
+  document.body.appendChild(link);
+  link.click();
+  document.body.removeChild(link);
 };
 
 /**
@@ -156,6 +215,7 @@ for (const checkbox of Object.values(elements.categories)) {
 
 elements.addBlacklistBtn.onclick = () => addKeyword('blacklist');
 elements.addWhitelistBtn.onclick = () => addKeyword('whitelist');
+elements.exportCsvBtn.onclick = exportToCSV;
 
 // Handle enter key
 elements.newBlacklistItem.onkeypress = (e) => {

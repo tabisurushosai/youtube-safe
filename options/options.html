@@ -104,6 +104,23 @@
       <p id="stats-count">0 件</p>
     </section>
 
+    <section>
+      <h2>ブロック履歴</h2>
+      <button id="export-csv">CSVでエクスポート</button>
+      <div id="history-container" style="margin-top: 10px; max-height: 300px; overflow-y: auto;">
+        <table id="history-table" style="width: 100%; border-collapse: collapse;">
+          <thead>
+            <tr style="text-align: left; border-bottom: 2px solid #eee;">
+              <th>日時</th>
+              <th>タイトル</th>
+              <th>理由</th>
+            </tr>
+          </thead>
+          <tbody id="history-body"></tbody>
+        </table>
+      </div>
+    </section>
+
     <div class="status" id="status"></div>
   </div>
 

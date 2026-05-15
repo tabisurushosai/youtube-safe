@@ -84,8 +84,9 @@ async function filterTiles() {
       console.log(`[YouTube Safe] Blocked: "${title}" in channel "${channel}"`);
       tile.classList.add('yt-safe-hidden');
       
-      // 統計を増やす
+      // 統計と履歴
       storage.incrementBlockedCount();
+      storage.addBlockHistory({ title, channel, reason: 'Keyword Match' });
     }
 
     tile.setAttribute('data-yt-safe-checked', 'true');
@@ -121,6 +122,11 @@ async function filterTiles() {
                 console.log(`[YouTube Safe] AI Blocked: "${videoData[index].title}"`);
                 tile.classList.add('yt-safe-hidden');
                 storage.incrementBlockedCount();
+                storage.addBlockHistory({ 
+                  title: videoData[index].title, 
+                  channel: videoData[index].channel, 
+                  reason: `AI判定: ${res.reason || '不適切'}` 
+                });
               }
               if (tile) tile.setAttribute('data-yt-safe-ai-checked', 'true');
             });
