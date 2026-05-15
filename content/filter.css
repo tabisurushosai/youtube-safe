@@ -52,7 +52,8 @@ ytd-reel-video-renderer.yt-safe-hidden::after {
   border: none;
 }
 
-#yt-safe-time-block {
+#yt-safe-time-block,
+#yt-safe-watch-block {
   position: fixed;
   top: 0;
   left: 0;
@@ -65,6 +66,13 @@ ytd-reel-video-renderer.yt-safe-hidden::after {
   align-items: center;
   color: white;
   font-family: 'Helvetica Neue', Arial, sans-serif;
+}
+
+#yt-safe-watch-reason-label {
+  font-size: 14px;
+  color: #ff8a65;
+  margin-top: -10px;
+  margin-bottom: 20px;
 }
 
 .yt-safe-overlay-content {

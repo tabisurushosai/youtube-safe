@@ -6,7 +6,18 @@
   <link rel="stylesheet" href="options.css">
 </head>
 <body>
-  <div class="container">
+  <div id="passcode-overlay" style="display: none;">
+    <div class="passcode-container">
+      <img src="../icons/icon.svg" width="64">
+      <h2>保護者用パスコード</h2>
+      <p>設定を変更するにはパスコードを入力してください。</p>
+      <input type="password" id="unlock-passcode" placeholder="パスコード">
+      <button id="unlock-btn">認証</button>
+      <p id="passcode-error" style="color: #d32f2f; display: none;">パスコードが違います</p>
+    </div>
+  </div>
+
+  <div class="container" id="main-container" style="display: none;">
     <h1>YouTube Safe 設定</h1>
 
     <section>

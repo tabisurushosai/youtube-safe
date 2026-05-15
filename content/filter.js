@@ -20,7 +20,8 @@ const VIDEO_TILE_SELECTORS = [
   'ytd-reel-video-renderer',       // ショート動画(プレイヤー)
   'ytd-rich-grid-media',           // 新しいホーム画面のグリッド
   'ytd-item-section-renderer ytd-shelf-renderer', // ショート動画セクション全体
-  'ytd-rich-shelf-renderer'        // ショート動画の棚
+  'ytd-rich-shelf-renderer',       // ショート動画の棚
+  'ytd-watch-flexy'                // 動画再生ページ本体
 ];
 
 /**
@@ -41,6 +42,13 @@ async function filterTiles() {
     // 全解除
     const hiddenTiles = document.querySelectorAll('.yt-safe-hidden');
     hiddenTiles.forEach(tile => tile.classList.remove('yt-safe-hidden'));
+    
+    // watchページのブロックも解除
+    const watchBlock = document.getElementById('yt-safe-watch-block');
+    if (watchBlock && !isBlockedByTime) {
+      watchBlock.remove();
+      document.body.classList.remove('yt-safe-body-blocked');
+    }
     return;
   }
 
@@ -68,12 +76,34 @@ async function filterTiles() {
   const tiles = getAllVideoTiles();
 
   tiles.forEach(tile => {
-    if (tile.hasAttribute('data-yt-safe-checked')) return;
+    const isMainWatchPage = tile.tagName.toLowerCase() === 'ytd-watch-flexy';
+    
+    // watchページの場合は、すでにチェック済みでもURLが変わっていれば再チェックしたいが、
+    // タイトル要素が出るまで待つ必要があるため、checked属性の扱いに注意
+    if (tile.hasAttribute('data-yt-safe-checked') && !isMainWatchPage) return;
+    
+    // watchページの場合は動画IDが変わったら再チェック
+    if (isMainWatchPage) {
+      const videoId = new URLSearchParams(window.location.search).get('v');
+      if (tile.getAttribute('data-yt-safe-video-id') === videoId) return;
+      tile.setAttribute('data-yt-safe-video-id', videoId || '');
+    }
 
     // タイトル要素の探索 (Shorts等も含めて広範に)
-    const titleElement = tile.querySelector('#video-title, #video-title-link, .title, #headline, yt-formatted-string.title, h2.title, #overlay-title, .ytd-reel-player-header-renderer .title');
+    let titleElement = tile.querySelector('#video-title, #video-title-link, .title, #headline, yt-formatted-string.title, h2.title, #overlay-title, .ytd-reel-player-header-renderer .title');
+    
+    // watchページ特有のタイトル要素
+    if (isMainWatchPage && !titleElement) {
+      titleElement = document.querySelector('h1.ytd-watch-metadata yt-formatted-string, ytd-video-primary-info-renderer .title yt-formatted-string');
+    }
+
     // チャンネル要素の探索
-    const channelElement = tile.querySelector('#text.ytd-channel-name, #channel-name, .ytd-channel-name, #channel-title, yt-formatted-string#text, .reels-video-player-view-model-public-user-info-view-model-text, .ytd-reel-player-header-renderer #channel-name');
+    let channelElement = tile.querySelector('#text.ytd-channel-name, #channel-name, .ytd-channel-name, #channel-title, yt-formatted-string#text, .reels-video-player-view-model-public-user-info-view-model-text, .ytd-reel-player-header-renderer #channel-name');
+
+    // watchページ特有のチャンネル要素
+    if (isMainWatchPage && !channelElement) {
+      channelElement = document.querySelector('ytd-video-owner-renderer #channel-name #text, ytd-video-owner-renderer a.yt-simple-endpoint');
+    }
 
     const title = titleElement ? titleElement.textContent.trim() : '';
     const channel = channelElement ? channelElement.textContent.trim() : '';
@@ -89,41 +119,42 @@ async function filterTiles() {
 
     if (isWhitelisted) {
       tile.setAttribute('data-yt-safe-checked', 'true');
+      if (isMainWatchPage) {
+        const watchBlock = document.getElementById('yt-safe-watch-block');
+        if (watchBlock) watchBlock.remove();
+        document.body.classList.remove('yt-safe-body-blocked');
+      }
       return;
     }
 
     // ブラックリストチェック
-    const isMatch = activeKeywords.some(keyword => {
+    const matchedKeyword = activeKeywords.find(keyword => {
       const lowerKeyword = keyword.toLowerCase();
       return title.toLowerCase().includes(lowerKeyword) || channel.toLowerCase().includes(lowerKeyword);
     });
 
-    if (isMatch) {
-      const matchKeyword = activeKeywords.find(keyword => {
-        const lowerKeyword = keyword.toLowerCase();
-        return title.toLowerCase().includes(lowerKeyword) || channel.toLowerCase().includes(lowerKeyword);
-      });
-      const reason = `キーワード一致: ${matchKeyword}`;
-      console.log(`[YouTube Safe] Blocked: "${title}" in channel "${channel}" (Reason: ${reason})`);
-      tile.classList.add('yt-safe-hidden');
-      tile.setAttribute('data-yt-safe-reason', reason);
-      tile.title = `ブロック理由: ${reason}`;
-      
-      // 統計と履歴
-      storage.incrementBlockedCount();
-      storage.addBlockHistory({ title, channel, reason: reason });
+    if (matchedKeyword) {
+      const reason = `キーワード一致: ${matchedKeyword}`;
+      blockElement(tile, title, channel, reason, isMainWatchPage);
+    } else if (isMainWatchPage && settings.ai_mode) {
+      // watchページでキーワードにヒットしなかった場合、AI判定を即座に行う
+      checkAIForWatchPage(tile, title, channel);
     }
 
     tile.setAttribute('data-yt-safe-checked', 'true');
   });
 
-  // AI判定 (キーワードでブロックされなかったものをまとめて判定)
-  if (settings.ai_mode && !isBlockedByTime) {
-    const unblockedTiles = Array.from(tiles).filter(tile => 
-      tile.getAttribute('data-yt-safe-checked') === 'true' && 
-      !tile.classList.contains('yt-safe-hidden') &&
-      !tile.hasAttribute('data-yt-safe-ai-checked')
-    );
+  // AI判定 (タイル用、まとめて判定)
+  // (既存のAI判定ロジックは watch-flexy を除外するようにフィルタリング)
+  const unblockedTiles = Array.from(tiles).filter(tile => 
+    tile.tagName.toLowerCase() !== 'ytd-watch-flexy' &&
+    tile.getAttribute('data-yt-safe-checked') === 'true' && 
+    !tile.classList.contains('yt-safe-hidden') &&
+    !tile.hasAttribute('data-yt-safe-ai-checked')
+  );
+  
+  if (unblockedTiles.length > 0) {
+    // ... (既存のAI判定ロジックを継続)
 
     if (unblockedTiles.length > 0) {
       // 10件ずつまとめて送る
@@ -168,6 +199,72 @@ async function filterTiles() {
       }
     }
   }
+}
+
+/**
+ * 要素をブロックする
+ */
+function blockElement(tile, title, channel, reason, isMainWatchPage = false) {
+  const { storage } = window.YS_STORAGE;
+  console.log(`[YouTube Safe] Blocked: "${title}" in channel "${channel}" (Reason: ${reason})`);
+  
+  if (isMainWatchPage) {
+    showWatchBlockOverlay(reason);
+  } else {
+    tile.classList.add('yt-safe-hidden');
+    tile.setAttribute('data-yt-safe-reason', reason);
+    tile.title = `ブロック理由: ${reason}`;
+  }
+  
+  // 統計と履歴 (watchページの場合は重複カウントを防ぐため、1回だけ)
+  if (!tile.hasAttribute('data-yt-safe-blocked-logged')) {
+    storage.incrementBlockedCount();
+    storage.addBlockHistory({ title, channel, reason: reason });
+    tile.setAttribute('data-yt-safe-blocked-logged', 'true');
+  }
+}
+
+/**
+ * watchページ用のAI判定
+ */
+async function checkAIForWatchPage(tile, title, channel) {
+  if (tile.hasAttribute('data-yt-safe-ai-pending')) return;
+  tile.setAttribute('data-yt-safe-ai-pending', 'true');
+
+  chrome.runtime.sendMessage({ 
+    type: 'AI_CHECK_BATCH', 
+    videos: [{ title, channel }] 
+  }, (results) => {
+    tile.removeAttribute('data-yt-safe-ai-pending');
+    if (results && results[0] && results[0].suitable === false) {
+      const reason = `AI判定: ${results[0].reason || '不適切'}`;
+      blockElement(tile, title, channel, reason, true);
+    }
+  });
+}
+
+/**
+ * 動画再生ページのブロック表示
+ */
+function showWatchBlockOverlay(reason) {
+  if (document.getElementById('yt-safe-watch-block')) {
+    document.getElementById('yt-safe-watch-reason').textContent = reason;
+    return;
+  }
+
+  const overlay = document.createElement('div');
+  overlay.id = 'yt-safe-watch-block';
+  overlay.innerHTML = `
+    <div class="yt-safe-overlay-content">
+      <img src="${chrome.runtime.getURL('icons/icon.svg')}" width="64">
+      <h1>この動画は制限されています</h1>
+      <p id="yt-safe-watch-reason-label">理由: <span id="yt-safe-watch-reason">${reason}</span></p>
+      <p>保護者の方に相談してください。</p>
+      <button onclick="window.history.back()">戻る</button>
+    </div>
+  `;
+  document.body.appendChild(overlay);
+  document.body.classList.add('yt-safe-body-blocked');
 }
 
 /**

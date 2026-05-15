@@ -42,6 +42,34 @@ const elements = {
  */
 const loadSettings = async () => {
   const settings = await storage.getSettings();
+  
+  // Passcode Protection Check
+  const passcodeOverlay = document.getElementById('passcode-overlay');
+  const mainContainer = document.getElementById('main-container');
+  
+  if (settings.passcode && !window.YS_UNLOCKED) {
+    passcodeOverlay.style.display = 'flex';
+    mainContainer.style.display = 'none';
+    
+    document.getElementById('unlock-btn').onclick = () => {
+      const input = document.getElementById('unlock-passcode').value;
+      if (input === settings.passcode) {
+        window.YS_UNLOCKED = true;
+        passcodeOverlay.style.display = 'none';
+        mainContainer.style.display = 'block';
+      } else {
+        document.getElementById('passcode-error').style.display = 'block';
+      }
+    };
+    
+    document.getElementById('unlock-passcode').onkeypress = (e) => {
+      if (e.key === 'Enter') document.getElementById('unlock-btn').click();
+    };
+  } else {
+    passcodeOverlay.style.display = 'none';
+    mainContainer.style.display = 'block';
+  }
+
   const customKeywords = await storage.getCustomKeywords();
   const { today, history } = await storage.getStats();
 
