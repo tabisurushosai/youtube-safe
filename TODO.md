@@ -71,3 +71,6 @@
 ## Phase 15: ユーザビリティ向上
 - [x] T039: パスコード解除状態の持続化 (その日の間は再表示しない)
 
+## Phase 16: セキュリティと権限の適正化
+- [x] T040: manifest.json に AI API エンドポイントの host_permissions を追加
+
