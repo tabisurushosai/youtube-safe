@@ -43,7 +43,7 @@ async function handleAICheckBatch(videos) {
   const toAnalyzeIndices = [];
 
   videos.forEach((v, index) => {
-    const cacheKey = `${v.title}|${v.channel}`;
+    const cacheKey = `${settings.ai_strictness || 'normal'}|${v.title}|${v.channel}`;
     if (cache[cacheKey] !== undefined) {
       results[index] = { suitable: cache[cacheKey], cached: true };
     } else {
@@ -74,7 +74,8 @@ async function handleAICheckBatch(videos) {
       results[idx] = res;
       // Update cache
       const v = toAnalyze[i];
-      cache[`${v.title}|${v.channel}`] = res.suitable;
+      const cacheKey = `${settings.ai_strictness || 'normal'}|${v.title}|${v.channel}`;
+      cache[cacheKey] = res.suitable;
     });
 
     // Save cache
