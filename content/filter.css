@@ -113,3 +113,104 @@ ytd-reel-video-renderer.yt-safe-hidden::after {
 .yt-safe-body-blocked {
   overflow: hidden !important;
 }
+
+/* Passcode Modal */
+#yt-safe-passcode-modal {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100vw;
+  height: 100vh;
+  background-color: rgba(0, 0, 0, 0.85);
+  z-index: 10000000000; /* Higher than other overlays */
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  color: white;
+  font-family: 'Helvetica Neue', Arial, sans-serif;
+}
+
+.yt-safe-passcode-content {
+  background: #2a2a2a;
+  padding: 30px;
+  border-radius: 12px;
+  box-shadow: 0 4px 25px rgba(0,0,0,0.7);
+  width: 320px;
+  text-align: center;
+}
+
+.yt-safe-passcode-content h2 {
+  font-size: 20px;
+  margin: 0 0 20px 0;
+}
+
+.yt-safe-passcode-content input {
+  width: 100%;
+  padding: 12px;
+  margin-bottom: 20px;
+  border-radius: 4px;
+  border: 1px solid #444;
+  background: #333;
+  color: white;
+  font-size: 24px;
+  text-align: center;
+  letter-spacing: 0.2em;
+  box-sizing: border-box;
+}
+
+.yt-safe-passcode-buttons {
+  display: flex;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+.yt-safe-passcode-buttons button {
+  flex: 1;
+  padding: 12px;
+  border-radius: 4px;
+  border: none;
+  cursor: pointer;
+  font-weight: bold;
+  font-size: 14px;
+}
+
+.yt-safe-passcode-submit {
+  background-color: #4caf50;
+  color: white;
+}
+
+.yt-safe-passcode-submit:hover {
+  background-color: #45a049;
+}
+
+.yt-safe-passcode-cancel {
+  background-color: #555;
+  color: white;
+}
+
+.yt-safe-passcode-cancel:hover {
+  background-color: #666;
+}
+
+/* Video Player Blur while AI is checking */
+.yt-safe-player-blur #player-container,
+.yt-safe-player-blur #ytd-player,
+.yt-safe-player-blur .html5-video-container video {
+  filter: blur(40px) brightness(0.5) !important;
+  pointer-events: none !important;
+}
+
+.yt-safe-player-blur::before {
+  content: "AI判定中...";
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  z-index: 1000;
+  color: white;
+  font-size: 20px;
+  background: rgba(0,0,0,0.6);
+  padding: 10px 20px;
+  border-radius: 20px;
+  pointer-events: none;
+}

@@ -236,12 +236,15 @@ function blockElement(tile, title, channel, reason, isMainWatchPage = false) {
 async function checkAIForWatchPage(tile, title, channel) {
   if (tile.hasAttribute('data-yt-safe-ai-pending')) return;
   tile.setAttribute('data-yt-safe-ai-pending', 'true');
+  tile.classList.add('yt-safe-player-blur');
 
   chrome.runtime.sendMessage({ 
     type: 'AI_CHECK_BATCH', 
     videos: [{ title, channel }] 
   }, (results) => {
     tile.removeAttribute('data-yt-safe-ai-pending');
+    tile.classList.remove('yt-safe-player-blur');
+    
     if (results && results[0] && results[0].suitable === false) {
       const reason = `AI判定: ${results[0].reason || '不適切'}`;
       blockElement(tile, title, channel, reason, true);
@@ -292,25 +295,72 @@ function showTimeBlockOverlay() {
   document.body.appendChild(overlay);
   document.body.classList.add('yt-safe-body-blocked');
 
-  document.getElementById('yt-safe-unlock-btn').onclick = async () => {
-    const passcode = prompt('パスコードを入力してください:');
-    const settings = await window.YS_STORAGE.storage.getSettings();
-    if (settings.passcode && passcode === settings.passcode) {
-      isUnlockedForToday = true;
-      isBlockedByTime = false;
-      
-      // 今日の日付を保存して永続化
-      const today = new Date().toISOString().split('T')[0];
-      chrome.storage.local.set({ 'ys_unlocked_date': today });
+  document.getElementById('yt-safe-unlock-btn').onclick = () => {
+    showPasscodeModal(async (passcode) => {
+      const settings = await window.YS_STORAGE.storage.getSettings();
+      if (settings.passcode && passcode === settings.passcode) {
+        isUnlockedForToday = true;
+        isBlockedByTime = false;
+        
+        // 今日の日付を保存して永続化
+        const today = new Date().toISOString().split('T')[0];
+        chrome.storage.local.set({ 'ys_unlocked_date': today });
 
-      overlay.remove();
-      document.body.classList.remove('yt-safe-body-blocked');
-      
-      // 全ての動画を再チェック(非表示を解除)
-      recheckAllTiles();
+        overlay.remove();
+        document.body.classList.remove('yt-safe-body-blocked');
+        
+        // 全ての動画を再チェック(非表示を解除)
+        recheckAllTiles();
+        return true; // 成功
+      } else {
+        alert('パスコードが違います');
+        return false; // 失敗
+      }
+    });
+  };
+}
+
+/**
+ * カスタムパスコードモーダルを表示する
+ */
+function showPasscodeModal(onVerify) {
+  if (document.getElementById('yt-safe-passcode-modal')) return;
+
+  const modal = document.createElement('div');
+  modal.id = 'yt-safe-passcode-modal';
+  modal.innerHTML = `
+    <div class="yt-safe-passcode-content">
+      <h2>保護者パスコード入力</h2>
+      <input type="password" id="yt-safe-passcode-input" placeholder="****" maxlength="8">
+      <div class="yt-safe-passcode-buttons">
+        <button class="yt-safe-passcode-cancel" id="yt-safe-passcode-cancel">キャンセル</button>
+        <button class="yt-safe-passcode-submit" id="yt-safe-passcode-submit">解除する</button>
+      </div>
+    </div>
+  `;
+  document.body.appendChild(modal);
+
+  const input = document.getElementById('yt-safe-passcode-input');
+  input.focus();
+
+  const close = () => modal.remove();
+
+  const verify = async () => {
+    const success = await onVerify(input.value);
+    if (success) {
+      close();
     } else {
-      alert('パスコードが違います');
+      input.value = '';
+      input.focus();
     }
+  };
+
+  document.getElementById('yt-safe-passcode-cancel').onclick = close;
+  document.getElementById('yt-safe-passcode-submit').onclick = verify;
+
+  input.onkeydown = (e) => {
+    if (e.key === 'Enter') verify();
+    if (e.key === 'Escape') close();
   };
 }
 
