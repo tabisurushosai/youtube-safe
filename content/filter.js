@@ -4,6 +4,7 @@
 
 let settings = null;
 let customKeywords = null;
+let todayStats = null;
 let isBlockedByTime = false;
 
 /**
@@ -29,7 +30,14 @@ function getAllVideoTiles() {
  * 動画タイルをフィルタリングする
  */
 async function filterTiles() {
-  if (!settings || !settings.enabled || isBlockedByTime) return;
+  if (!settings) return;
+
+  if (!settings.enabled || isBlockedByTime) {
+    // 全解除
+    const hiddenTiles = document.querySelectorAll('.yt-safe-hidden');
+    hiddenTiles.forEach(tile => tile.classList.remove('yt-safe-hidden'));
+    return;
+  }
 
   const { storage } = window.YS_STORAGE;
   const { DEFAULT_KEYWORDS } = window.YouTubeSafeKeywords;
@@ -171,25 +179,90 @@ function showTimeBlockOverlay() {
 }
 
 /**
+ * 時間制限の状態をチェックし、オーバーレイの表示/非表示を切り替える
+ */
+function checkTimeLimit() {
+  if (!settings || !todayStats) return;
+
+  if (settings.time_limit > 0 && todayStats.timeUsed >= settings.time_limit) {
+    if (!isBlockedByTime) {
+      isBlockedByTime = true;
+      showTimeBlockOverlay();
+    }
+  } else {
+    if (isBlockedByTime) {
+      isBlockedByTime = false;
+      const overlay = document.getElementById('yt-safe-time-block');
+      if (overlay) overlay.remove();
+      document.body.classList.remove('yt-safe-body-blocked');
+    }
+  }
+}
+
+/**
+ * すべての動画タイルのチェック状態をリセットして再評価する
+ */
+function recheckAllTiles() {
+  const tiles = getAllVideoTiles();
+  tiles.forEach(tile => {
+    tile.classList.remove('yt-safe-hidden');
+    tile.removeAttribute('data-yt-safe-checked');
+    tile.removeAttribute('data-yt-safe-ai-checked');
+  });
+  filterTiles();
+}
+
+/**
  * 初期化と監視
  */
 async function init() {
   const { storage } = window.YS_STORAGE;
   settings = await storage.getSettings();
   customKeywords = await storage.getCustomKeywords();
-  const { today } = await storage.getStats();
+  const stats = await storage.getStats();
+  todayStats = stats.today;
 
   // すでに時間を超過しているかチェック
-  if (settings.time_limit > 0 && today.timeUsed >= settings.time_limit) {
-    isBlockedByTime = true;
-    showTimeBlockOverlay();
-  }
+  checkTimeLimit();
 
   // フィルタリング開始
   filterTiles();
 
   const observer = new MutationObserver(() => filterTiles());
   observer.observe(document.body, { childList: true, subtree: true });
+
+  // ストレージの変更を監視してリアルタイム反映
+  chrome.storage.onChanged.addListener(async (changes, areaName) => {
+    if (areaName === 'sync') {
+      if (changes.ys_settings) {
+        const oldSettings = changes.ys_settings.oldValue;
+        settings = changes.ys_settings.newValue;
+        console.log('[YouTube Safe] Settings updated');
+        
+        if (oldSettings && oldSettings.enabled && !settings.enabled) {
+          // 無効化されたので全て表示
+          const hiddenTiles = document.querySelectorAll('.yt-safe-hidden');
+          hiddenTiles.forEach(tile => tile.classList.remove('yt-safe-hidden'));
+        } else {
+          // カテゴリ変更やAIモード変更などの可能性があるため再チェック
+          recheckAllTiles();
+        }
+
+        checkTimeLimit();
+      }
+      if (changes.ys_custom_keywords) {
+        customKeywords = changes.ys_custom_keywords.newValue;
+        console.log('[YouTube Safe] Custom keywords updated');
+        recheckAllTiles();
+      }
+      if (changes.ys_stats) {
+        const statsHistory = changes.ys_stats.newValue || [];
+        const todayStr = new Date().toISOString().split('T')[0];
+        todayStats = statsHistory.find(s => s.date === todayStr) || { date: todayStr, blockedCount: 0, aiCount: 0, timeUsed: 0 };
+        checkTimeLimit();
+      }
+    }
+  });
 
   // ハートビート開始 (1分おき)
   setInterval(() => {
