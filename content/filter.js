@@ -13,7 +13,7 @@ let isUnlockedForToday = false;
  */
 const VIDEO_TILE_SELECTORS = [
   'ytd-rich-item-renderer',       // ホーム画面
-  'ytd-video-renderer',            // 検索結果
+  'ytd-video-renderer',            // 検索結果 (通常動画)
   'ytd-compact-video-renderer',    // サイドバー(関連動画)
   'ytd-grid-video-renderer',       // チャンネルページなどのグリッド
   'ytd-reel-item-renderer',        // ショート動画(サムネイル)
@@ -22,7 +22,11 @@ const VIDEO_TILE_SELECTORS = [
   'ytd-item-section-renderer ytd-shelf-renderer', // ショート動画セクション全体
   'ytd-rich-shelf-renderer',       // ショート動画の棚
   'ytd-watch-flexy',               // 動画再生ページ本体
-  '.ytp-videowall-still'           // 動画終了時の関連動画
+  '.ytp-videowall-still',          // 動画終了時の関連動画
+  'ytd-ad-slot-renderer',          // 検索結果等の広告
+  'ytd-horizontal-card-list-renderer', // 検索結果のカードリスト (Shorts等)
+  'ytd-playlist-renderer',         // 検索結果のプレイリスト
+  'ytd-channel-renderer'           // 検索結果のチャンネル
 ];
 
 /**
