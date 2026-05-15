@@ -6,6 +6,7 @@ let settings = null;
 let customKeywords = null;
 let todayStats = null;
 let isBlockedByTime = false;
+let isUnlockedForToday = false;
 
 /**
  * YouTubeの動画タイル要素のセレクタ
@@ -168,10 +169,18 @@ function showTimeBlockOverlay() {
     const passcode = prompt('パスコードを入力してください:');
     const settings = await window.YS_STORAGE.storage.getSettings();
     if (settings.passcode && passcode === settings.passcode) {
+      isUnlockedForToday = true;
       isBlockedByTime = false;
+      
+      // 今日の日付を保存して永続化
+      const today = new Date().toISOString().split('T')[0];
+      chrome.storage.local.set({ 'ys_unlocked_date': today });
+
       overlay.remove();
       document.body.classList.remove('yt-safe-body-blocked');
-      // 一時的に制限を無効化するなどの処理が必要だが、とりあえず消すだけ
+      
+      // 全ての動画を再チェック(非表示を解除)
+      recheckAllTiles();
     } else {
       alert('パスコードが違います');
     }
@@ -182,7 +191,15 @@ function showTimeBlockOverlay() {
  * 時間制限の状態をチェックし、オーバーレイの表示/非表示を切り替える
  */
 function checkTimeLimit() {
-  if (!settings || !todayStats) return;
+  if (!settings || !todayStats || isUnlockedForToday) {
+    if (isUnlockedForToday && isBlockedByTime) {
+      isBlockedByTime = false;
+      const overlay = document.getElementById('yt-safe-time-block');
+      if (overlay) overlay.remove();
+      document.body.classList.remove('yt-safe-body-blocked');
+    }
+    return;
+  }
 
   if (settings.time_limit > 0 && todayStats.timeUsed >= settings.time_limit) {
     if (!isBlockedByTime) {
@@ -221,6 +238,15 @@ async function init() {
   customKeywords = await storage.getCustomKeywords();
   const stats = await storage.getStats();
   todayStats = stats.today;
+
+  // 永続化された解除状態をチェック
+  const today = new Date().toISOString().split('T')[0];
+  const localData = await new Promise(resolve => {
+    chrome.storage.local.get(['ys_unlocked_date'], resolve);
+  });
+  if (localData.ys_unlocked_date === today) {
+    isUnlockedForToday = true;
+  }
 
   // すでに時間を超過しているかチェック
   checkTimeLimit();
