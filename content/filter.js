@@ -38,6 +38,15 @@ const COMMENT_SELECTORS = [
 ];
 
 /**
+ * 検索入力候補のセレクタ
+ */
+const SUGGESTION_SELECTORS = [
+  'ytd-search-suggestion-renderer',
+  '.sbsb_c',
+  '.sbqs_c'
+];
+
+/**
  * ページ内のすべての動画タイルを取得する
  */
 function getAllVideoTiles() {
@@ -131,6 +140,41 @@ function filterComments() {
     }
 
     comment.setAttribute('data-yt-safe-checked', 'true');
+  });
+}
+
+/**
+ * 検索入力候補をフィルタリングする
+ */
+function filterSuggestions() {
+  if (!settings || !settings.enabled || isBlockedByTime) {
+    const hiddenSuggestions = document.querySelectorAll('[data-yt-safe-suggestion-hidden]');
+    hiddenSuggestions.forEach(s => {
+      s.style.display = '';
+      s.removeAttribute('data-yt-safe-suggestion-hidden');
+    });
+    return;
+  }
+
+  const activeKeywords = getActiveKeywords();
+  const selector = SUGGESTION_SELECTORS.join(',');
+  const suggestions = document.querySelectorAll(selector);
+
+  suggestions.forEach(suggestion => {
+    if (suggestion.hasAttribute('data-yt-safe-checked')) return;
+
+    const text = suggestion.textContent.trim();
+    if (!text) return;
+
+    const matched = activeKeywords.find(item => text.toLowerCase().includes(item.kw.toLowerCase()));
+
+    if (matched) {
+      console.log(`[YouTube Safe] Suggestion Blocked: "${text}" (Reason: ${matched.reason})`);
+      suggestion.style.display = 'none';
+      suggestion.setAttribute('data-yt-safe-suggestion-hidden', 'true');
+    }
+
+    suggestion.setAttribute('data-yt-safe-checked', 'true');
   });
 }
 
@@ -499,8 +543,16 @@ function recheckAllTiles() {
     if (placeholder) placeholder.remove();
   });
 
+  const suggestions = document.querySelectorAll(SUGGESTION_SELECTORS.join(','));
+  suggestions.forEach(s => {
+    s.style.display = '';
+    s.removeAttribute('data-yt-safe-checked');
+    s.removeAttribute('data-yt-safe-suggestion-hidden');
+  });
+
   filterTiles();
   filterComments();
+  filterSuggestions();
 }
 
 /**
@@ -539,11 +591,13 @@ async function init() {
   // フィルタリング開始
   filterTiles();
   filterComments();
+  filterSuggestions();
 
   // デバウンスされたフィルタリング関数
   const debouncedFilter = debounce(() => {
     filterTiles();
     filterComments();
+    filterSuggestions();
   }, 200);
 
   const observer = new MutationObserver(() => debouncedFilter());
