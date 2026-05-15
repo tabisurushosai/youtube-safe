@@ -278,6 +278,9 @@ async function filterTiles() {
   });
 
   // AI判定 (タイル用、まとめて判定)
+  // AIモードが無効な場合は何もしない
+  if (!settings.ai_mode) return;
+
   // (既存のAI判定ロジックは watch-flexy を除外するようにフィルタリング)
   const unblockedTiles = Array.from(tiles).filter(tile => 
     tile.tagName.toLowerCase() !== 'ytd-watch-flexy' &&

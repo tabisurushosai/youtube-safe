@@ -339,3 +339,13 @@ gemini終了コード: 0
 YOLO mode is enabled. All tool calls will be automatically approved.
 YOLO mode is enabled. All tool calls will be automatically approved.
 Ripgrep is not available. Falling back to GrepTool.
+T059: オプション画面のブロック履歴に「チャンネルを許可」ボタンを追加し、誤判定の解除を容易にしました。
+gemini終了コード: 0
+✓ 進捗あり: e64ad4f20dff63832bf2d56470107d71550fbfe5
+
+===== [youtube-safe] 反復 34 : 2026年 5月15日 金曜日 14時09分56秒 JST =====
+残タスク数: 0
+0
+YOLO mode is enabled. All tool calls will be automatically approved.
+YOLO mode is enabled. All tool calls will be automatically approved.
+Ripgrep is not available. Falling back to GrepTool.
