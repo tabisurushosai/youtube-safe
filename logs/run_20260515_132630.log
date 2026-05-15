@@ -243,3 +243,15 @@ gemini終了コード: 0
 YOLO mode is enabled. All tool calls will be automatically approved.
 YOLO mode is enabled. All tool calls will be automatically approved.
 Ripgrep is not available. Falling back to GrepTool.
+T051: ポップアップのトグル切り替え時にパスコード認証を追加し、フィルタの不正解除を防止しました。
+gemini終了コード: 0
+✓ 進捗あり: c41561671063efc41e5d900777159628a6cba0ab
+
+===== [youtube-safe] 反復 25 : 2026年 5月15日 金曜日 14時00分08秒 JST =====
+残タスク数: 0
+0
+YOLO mode is enabled. All tool calls will be automatically approved.
+YOLO mode is enabled. All tool calls will be automatically approved.
+Ripgrep is not available. Falling back to GrepTool.
+(node:7519) [DEP0190] DeprecationWarning: Passing args to a child process with shell option true can lead to security vulnerabilities, as the arguments are not escaped, only concatenated.
+(Use `node --trace-deprecation ...` to show where the warning was created)
