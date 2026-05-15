@@ -219,15 +219,20 @@ async function filterTiles() {
     }
 
     // タイトル要素の探索 (Shorts, VideoWall等も含めて広範に)
-    let titleElement = tile.querySelector('#video-title, #video-title-link, .title, #headline, yt-formatted-string.title, h2.title, #overlay-title, .ytd-reel-player-header-renderer .title, .ytp-videowall-still-info-title');
+    let titleElement = tile.querySelector('#video-title, #video-title-link, .title, #headline, yt-formatted-string.title, h2.title, #overlay-title, .ytd-reel-player-header-renderer .title, .ytp-videowall-still-info-title, #title-wrapper #video-title');
     
     // watchページ特有のタイトル要素
     if (isMainWatchPage && !titleElement) {
       titleElement = document.querySelector('h1.ytd-watch-metadata yt-formatted-string, ytd-video-primary-info-renderer .title yt-formatted-string');
     }
 
+    // 検索結果などでタイトルが遅延ロードされる場合の対策
+    if (!titleElement && tile.tagName.toLowerCase() === 'ytd-video-renderer') {
+      titleElement = tile.querySelector('h3 a#video-title');
+    }
+
     // チャンネル要素の探索
-    let channelElement = tile.querySelector('#text.ytd-channel-name, #channel-name, .ytd-channel-name, #channel-title, yt-formatted-string#text, .reels-video-player-view-model-public-user-info-view-model-text, .ytd-reel-player-header-renderer #channel-name, .ytp-videowall-still-info-author');
+    let channelElement = tile.querySelector('#text.ytd-channel-name, #channel-name, .ytd-channel-name, #channel-title, yt-formatted-string#text, .reels-video-player-view-model-public-user-info-view-model-text, .ytd-reel-player-header-renderer #channel-name, .ytp-videowall-still-info-author, #channel-info #text');
 
     // watchページ特有のチャンネル要素
     if (isMainWatchPage && !channelElement) {
