@@ -99,12 +99,19 @@ async function filterTiles() {
     });
 
     if (isMatch) {
-      console.log(`[YouTube Safe] Blocked: "${title}" in channel "${channel}"`);
+      const matchKeyword = activeKeywords.find(keyword => {
+        const lowerKeyword = keyword.toLowerCase();
+        return title.toLowerCase().includes(lowerKeyword) || channel.toLowerCase().includes(lowerKeyword);
+      });
+      const reason = `キーワード一致: ${matchKeyword}`;
+      console.log(`[YouTube Safe] Blocked: "${title}" in channel "${channel}" (Reason: ${reason})`);
       tile.classList.add('yt-safe-hidden');
+      tile.setAttribute('data-yt-safe-reason', reason);
+      tile.title = `ブロック理由: ${reason}`;
       
       // 統計と履歴
       storage.incrementBlockedCount();
-      storage.addBlockHistory({ title, channel, reason: 'Keyword Match' });
+      storage.addBlockHistory({ title, channel, reason: reason });
     }
 
     tile.setAttribute('data-yt-safe-checked', 'true');
@@ -141,14 +148,17 @@ async function filterTiles() {
             results.forEach((res, index) => {
               const tile = batch[index];
               if (tile && res && res.suitable === false) {
-                console.log(`[YouTube Safe] AI Blocked: "${videoData[index].title}"`);
+                const reason = `AI判定: ${res.reason || '不適切'}`;
+                console.log(`[YouTube Safe] AI Blocked: "${videoData[index].title}" (Reason: ${reason})`);
                 tile.classList.add('yt-safe-hidden');
+                tile.setAttribute('data-yt-safe-reason', reason);
+                tile.title = `ブロック理由: ${reason}`;
                 storage.incrementBlockedCount();
                 storage.incrementStat('aiBlockedCount');
                 storage.addBlockHistory({ 
                   title: videoData[index].title, 
                   channel: videoData[index].channel, 
-                  reason: `AI判定: ${res.reason || '不適切'}` 
+                  reason: reason 
                 });
               }
               if (tile) tile.setAttribute('data-yt-safe-ai-checked', 'true');

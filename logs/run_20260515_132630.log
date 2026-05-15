@@ -190,3 +190,13 @@ YOLO mode is enabled. All tool calls will be automatically approved.
 YOLO mode is enabled. All tool calls will be automatically approved.
 Ripgrep is not available. Falling back to GrepTool.
 Error executing tool replace: Error: Failed to edit, could not find the string to replace.
+T046: ショート動画の判定精度向上と非表示時のUI一貫性の改善を完了しました。
+gemini終了コード: 0
+✓ 進捗あり: 0efacd67a37256fe626b5788451f2074a8924e79
+
+===== [youtube-safe] 反復 20 : 2026年 5月15日 金曜日 13時52分33秒 JST =====
+残タスク数: 0
+0
+YOLO mode is enabled. All tool calls will be automatically approved.
+YOLO mode is enabled. All tool calls will be automatically approved.
+Ripgrep is not available. Falling back to GrepTool.

@@ -23,6 +23,15 @@
   width: 80%;
   text-align: center;
   border: 1px solid #ddd;
+  z-index: 10;
+  pointer-events: auto !important; /* Allow hover on the pseudo-element */
+}
+
+.yt-safe-hidden:hover::after {
+  content: "理由: " attr(data-yt-safe-reason);
+  background-color: #fff3e0;
+  color: #e65100;
+  font-weight: bold;
 }
 
 /* Shortsプレイヤーの場合は全画面黒にする */
