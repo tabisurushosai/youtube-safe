@@ -3,7 +3,44 @@
  */
 
 .yt-safe-hidden {
-  display: none !important;
+  visibility: hidden !important;
+  pointer-events: none !important;
+  position: relative !important;
+}
+
+.yt-safe-hidden::after {
+  content: "保護者により非表示";
+  visibility: visible !important;
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  background-color: #f0f0f0;
+  color: #666;
+  padding: 8px 12px;
+  border-radius: 4px;
+  font-size: 12px;
+  width: 80%;
+  text-align: center;
+  border: 1px solid #ddd;
+}
+
+/* Shortsプレイヤーの場合は全画面黒にする */
+ytd-reel-video-renderer.yt-safe-hidden {
+  visibility: visible !important;
+  background-color: black !important;
+}
+
+ytd-reel-video-renderer.yt-safe-hidden * {
+  visibility: hidden !important;
+}
+
+ytd-reel-video-renderer.yt-safe-hidden::after {
+  content: "この動画は保護者により制限されています";
+  font-size: 18px;
+  color: white;
+  background: transparent;
+  border: none;
 }
 
 #yt-safe-time-block {

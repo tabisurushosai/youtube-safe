@@ -17,7 +17,10 @@ const VIDEO_TILE_SELECTORS = [
   'ytd-compact-video-renderer',    // サイドバー(関連動画)
   'ytd-grid-video-renderer',       // チャンネルページなどのグリッド
   'ytd-reel-item-renderer',        // ショート動画(サムネイル)
-  'ytd-reel-video-renderer'        // ショート動画(プレイヤー)
+  'ytd-reel-video-renderer',       // ショート動画(プレイヤー)
+  'ytd-rich-grid-media',           // 新しいホーム画面のグリッド
+  'ytd-item-section-renderer ytd-shelf-renderer', // ショート動画セクション全体
+  'ytd-rich-shelf-renderer'        // ショート動画の棚
 ];
 
 /**
@@ -68,9 +71,9 @@ async function filterTiles() {
     if (tile.hasAttribute('data-yt-safe-checked')) return;
 
     // タイトル要素の探索 (Shorts等も含めて広範に)
-    const titleElement = tile.querySelector('#video-title, #video-title-link, .title, #headline, yt-formatted-string.title, h2.title');
+    const titleElement = tile.querySelector('#video-title, #video-title-link, .title, #headline, yt-formatted-string.title, h2.title, #overlay-title, .ytd-reel-player-header-renderer .title');
     // チャンネル要素の探索
-    const channelElement = tile.querySelector('#text.ytd-channel-name, #channel-name, .ytd-channel-name, #channel-title, yt-formatted-string#text, .reels-video-player-view-model-public-user-info-view-model-text');
+    const channelElement = tile.querySelector('#text.ytd-channel-name, #channel-name, .ytd-channel-name, #channel-title, yt-formatted-string#text, .reels-video-player-view-model-public-user-info-view-model-text, .ytd-reel-player-header-renderer #channel-name');
 
     const title = titleElement ? titleElement.textContent.trim() : '';
     const channel = channelElement ? channelElement.textContent.trim() : '';
@@ -125,8 +128,8 @@ async function filterTiles() {
         batch.forEach(tile => tile.setAttribute('data-yt-safe-ai-checked', 'pending'));
 
         const videoData = batch.map(tile => {
-          const titleElement = tile.querySelector('#video-title, #video-title-link, .title, #headline, yt-formatted-string.title, h2.title');
-          const channelElement = tile.querySelector('#text.ytd-channel-name, #channel-name, .ytd-channel-name, #channel-title, yt-formatted-string#text, .reels-video-player-view-model-public-user-info-view-model-text');
+          const titleElement = tile.querySelector('#video-title, #video-title-link, .title, #headline, yt-formatted-string.title, h2.title, #overlay-title, .ytd-reel-player-header-renderer .title');
+          const channelElement = tile.querySelector('#text.ytd-channel-name, #channel-name, .ytd-channel-name, #channel-title, yt-formatted-string#text, .reels-video-player-view-model-public-user-info-view-model-text, .ytd-reel-player-header-renderer #channel-name');
           return {
             title: titleElement ? titleElement.textContent.trim() : '',
             channel: channelElement ? channelElement.textContent.trim() : ''
