@@ -37,6 +37,9 @@ const elements = {
   showMoreHistoryBtn: document.getElementById('show-more-history'),
   exportCsvBtn: document.getElementById('export-csv'),
   clearHistoryBtn: document.getElementById('clear-history'),
+  exportSettingsBtn: document.getElementById('export-settings'),
+  importSettingsBtn: document.getElementById('import-settings'),
+  importFile: document.getElementById('import-file'),
   status: document.getElementById('status')
 };
 
@@ -289,6 +292,64 @@ const clearHistory = async () => {
 };
 
 /**
+ * Export all settings and custom keywords to JSON
+ */
+const exportSettings = async () => {
+  const settings = await storage.getSettings();
+  const customKeywords = await storage.getCustomKeywords();
+  
+  const data = {
+    version: '1.0',
+    timestamp: new Date().toISOString(),
+    settings,
+    customKeywords
+  };
+
+  const blob = new Blob([JSON.stringify(data, null, 2)], { type: 'application/json' });
+  const url = URL.createObjectURL(blob);
+  const link = document.createElement('a');
+  link.setAttribute('href', url);
+  link.setAttribute('download', `youtube-safe-settings-${new Date().toISOString().split('T')[0]}.json`);
+  document.body.appendChild(link);
+  link.click();
+  document.body.removeChild(link);
+  showStatus('設定をエクスポートしました');
+};
+
+/**
+ * Import settings from JSON file
+ */
+const importSettings = (event) => {
+  const file = event.target.files[0];
+  if (!file) return;
+
+  const reader = new FileReader();
+  reader.onload = async (e) => {
+    try {
+      const data = JSON.parse(e.target.result);
+      
+      if (!data.settings || !data.customKeywords) {
+        throw new Error('無効な設定ファイルです');
+      }
+
+      if (confirm('現在の設定を上書きしてインポートしますか？')) {
+        await storage.updateSettings(data.settings);
+        await storage.setCustomKeywords(data.customKeywords);
+        
+        await loadSettings();
+        showStatus('設定をインポートしました');
+      }
+    } catch (err) {
+      console.error('Import failed:', err);
+      alert('設定の読み込みに失敗しました: ' + err.message);
+    }
+    // Reset file input
+    elements.importFile.value = '';
+  };
+  reader.readAsText(file);
+};
+
+/**
  * Show status message
  */
 const showStatus = (message) => {
@@ -363,6 +424,9 @@ elements.addBlacklistBtn.onclick = () => addKeyword('blacklist');
 elements.addWhitelistBtn.onclick = () => addKeyword('whitelist');
 elements.exportCsvBtn.onclick = exportToCSV;
 elements.clearHistoryBtn.onclick = clearHistory;
+elements.exportSettingsBtn.onclick = exportSettings;
+elements.importSettingsBtn.onclick = () => elements.importFile.click();
+elements.importFile.onchange = importSettings;
 elements.showMoreHistoryBtn.onclick = () => {
   currentHistoryLimit += 50;
   renderHistory();

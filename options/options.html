@@ -146,6 +146,16 @@
     </section>
 
     <section>
+      <h2>データの管理 (バックアップ)</h2>
+      <div style="display: flex; gap: 10px;">
+        <button id="export-settings">設定をエクスポート</button>
+        <button id="import-settings">設定をインポート</button>
+      </div>
+      <input type="file" id="import-file" style="display: none;" accept=".json">
+      <p class="help-text" style="font-size: 0.85em; color: #666; margin-top: 8px;">※ カスタムキーワードや視聴制限などの設定をJSON形式で保存・復元できます。</p>
+    </section>
+
+    <section>
       <h2>ブロック履歴</h2>
       <button id="export-csv">CSVでエクスポート</button>
       <button id="clear-history" style="background-color: #f44336; color: white;">履歴を消去</button>
