@@ -82,9 +82,7 @@ async function handleAICheckBatch(videos) {
     chrome.storage.local.set({ ai_cache: cache });
 
     // Update stats (batch size)
-    for (let i = 0; i < toAnalyze.length; i++) {
-      await storageHelper.incrementStat('aiCount');
-    }
+    await storageHelper.incrementStats({ aiCount: toAnalyze.length });
 
     return results;
   } catch (error) {

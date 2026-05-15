@@ -184,8 +184,10 @@ async function filterTiles() {
                 tile.classList.add('yt-safe-hidden');
                 tile.setAttribute('data-yt-safe-reason', reason);
                 tile.title = `ブロック理由: ${reason}`;
-                storage.incrementBlockedCount();
-                storage.incrementStat('aiBlockedCount');
+                storage.incrementStats({
+                  blockedCount: 1,
+                  aiBlockedCount: 1
+                });
                 storage.addBlockHistory({ 
                   title: videoData[index].title, 
                   channel: videoData[index].channel, 
@@ -218,7 +220,11 @@ function blockElement(tile, title, channel, reason, isMainWatchPage = false) {
   
   // 統計と履歴 (watchページの場合は重複カウントを防ぐため、1回だけ)
   if (!tile.hasAttribute('data-yt-safe-blocked-logged')) {
-    storage.incrementBlockedCount();
+    const increments = { blockedCount: 1 };
+    if (reason.startsWith('AI判定')) {
+      increments.aiBlockedCount = 1;
+    }
+    storage.incrementStats(increments);
     storage.addBlockHistory({ title, channel, reason: reason });
     tile.setAttribute('data-yt-safe-blocked-logged', 'true');
   }
