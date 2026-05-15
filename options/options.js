@@ -27,6 +27,8 @@ const elements = {
   addBlacklistBtn: document.getElementById('add-blacklist'),
   addWhitelistBtn: document.getElementById('add-whitelist'),
   statsCount: document.getElementById('stats-count'),
+  weeklyChart: document.getElementById('weekly-chart'),
+  weeklyLabels: document.getElementById('weekly-labels'),
   historyBody: document.getElementById('history-body'),
   exportCsvBtn: document.getElementById('export-csv'),
   status: document.getElementById('status')
@@ -38,7 +40,7 @@ const elements = {
 const loadSettings = async () => {
   const settings = await storage.getSettings();
   const customKeywords = await storage.getCustomKeywords();
-  const stats = await storage.getStats();
+  const { today, history } = await storage.getStats();
 
   // Basic settings
   elements.enabled.checked = settings.enabled;
@@ -70,11 +72,52 @@ const loadSettings = async () => {
   renderKeywordList(elements.whitelist, customKeywords.whitelist, 'whitelist');
 
   // Stats
-  elements.statsCount.textContent = `${stats.blockedCount} 件`;
+  elements.statsCount.textContent = `${today.blockedCount} 件`;
+  renderWeeklyChart(history);
 
   // History
-  const history = await storage.getBlockHistory();
-  renderHistory(history);
+  const blockHistory = await storage.getBlockHistory();
+  renderHistory(blockHistory);
+};
+
+/**
+ * Render weekly chart
+ */
+const renderWeeklyChart = (history) => {
+  elements.weeklyChart.innerHTML = '';
+  elements.weeklyLabels.innerHTML = '';
+
+  // Get last 7 days
+  const last7Days = [];
+  for (let i = 6; i >= 0; i--) {
+    const d = new Date();
+    d.setDate(d.getDate() - i);
+    last7Days.push(d.toISOString().split('T')[0]);
+  }
+
+  const maxCount = Math.max(...history.map(h => h.blockedCount), 1);
+
+  last7Days.forEach(date => {
+    const dayData = history.find(h => h.date === date) || { blockedCount: 0 };
+    const height = (dayData.blockedCount / maxCount) * 100;
+
+    // Bar
+    const bar = document.createElement('div');
+    bar.style.flex = '1';
+    bar.style.backgroundColor = '#2196F3';
+    bar.style.margin = '0 2px';
+    bar.style.height = `${Math.max(height, 2)}%`;
+    bar.style.transition = 'height 0.3s';
+    bar.title = `${date}: ${dayData.blockedCount}件`;
+    elements.weeklyChart.appendChild(bar);
+
+    // Label
+    const label = document.createElement('div');
+    label.style.flex = '1';
+    label.style.textAlign = 'center';
+    label.textContent = date.split('-').slice(1).join('/');
+    elements.weeklyLabels.appendChild(label);
+  });
 };
 
 /**

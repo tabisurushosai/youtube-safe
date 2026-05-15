@@ -53,11 +53,10 @@ async function handleAICheckBatch(videos) {
 
   if (toAnalyze.length === 0) return results;
 
-  const stats = await YS_STORAGE.storage.getStats();
-  if (!stats.aiCount) stats.aiCount = 0;
+  const { today } = await YS_STORAGE.storage.getStats();
 
   // 1日10件制限 (無料版のみ)
-  if (!settings.is_premium && stats.aiCount >= 10) {
+  if (!settings.is_premium && today.aiCount >= 10) {
     toAnalyzeIndices.forEach(idx => results[idx] = { suitable: true });
     return results;
   }
@@ -80,9 +79,10 @@ async function handleAICheckBatch(videos) {
     // Save cache
     chrome.storage.local.set({ ai_cache: cache });
 
-    // Update stats
-    stats.aiCount += toAnalyze.length;
-    await YS_STORAGE.storage.set(YS_STORAGE.STORAGE_KEYS.STATS, stats);
+    // Update stats (batch size)
+    for (let i = 0; i < toAnalyze.length; i++) {
+      await YS_STORAGE.storage.incrementStat('aiCount');
+    }
 
     return results;
   } catch (error) {
@@ -99,16 +99,10 @@ async function handleHeartbeat(tabId) {
   const settings = await YS_STORAGE.storage.getSettings();
   if (settings.time_limit <= 0) return;
 
-  const stats = await YS_STORAGE.storage.getStats();
-  const today = new Date().toISOString().split('T')[0];
+  await YS_STORAGE.storage.incrementStat('timeUsed');
+  const { today } = await YS_STORAGE.storage.getStats();
 
-  // We'll store time_used (in minutes) in stats
-  if (!stats.timeUsed) stats.timeUsed = 0;
-  
-  stats.timeUsed += 1; // 1 minute heartbeat
-  await YS_STORAGE.storage.set(YS_STORAGE.STORAGE_KEYS.STATS, stats);
-
-  if (stats.timeUsed >= settings.time_limit) {
+  if (today.timeUsed >= settings.time_limit) {
     chrome.tabs.sendMessage(tabId, { type: 'BLOCK_TIME_EXCEEDED' });
   }
 }

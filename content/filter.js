@@ -177,10 +177,10 @@ async function init() {
   const { storage } = window.YS_STORAGE;
   settings = await storage.getSettings();
   customKeywords = await storage.getCustomKeywords();
-  const stats = await storage.getStats();
+  const { today } = await storage.getStats();
 
   // すでに時間を超過しているかチェック
-  if (settings.time_limit > 0 && stats.timeUsed >= settings.time_limit) {
+  if (settings.time_limit > 0 && today.timeUsed >= settings.time_limit) {
     isBlockedByTime = true;
     showTimeBlockOverlay();
   }

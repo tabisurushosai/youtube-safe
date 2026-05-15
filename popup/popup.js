@@ -17,10 +17,10 @@ const elements = {
  */
 const loadState = async () => {
   const settings = await storage.getSettings();
-  const stats = await storage.getStats();
+  const { today } = await storage.getStats();
 
   elements.enabled.checked = settings.enabled;
-  elements.blockedCount.textContent = stats.blockedCount;
+  elements.blockedCount.textContent = today.blockedCount;
 };
 
 /**
