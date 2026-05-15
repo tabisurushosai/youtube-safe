@@ -167,7 +167,8 @@ const renderHistory = (history) => {
     const date = new Date(entry.timestamp).toLocaleString('ja-JP');
     tr.innerHTML = `
       <td style="padding: 8px; font-size: 12px; color: #666;">${date}</td>
-      <td style="padding: 8px; font-size: 12px; max-width: 200px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;" title="${entry.title}">${entry.title}</td>
+      <td style="padding: 8px; font-size: 12px; max-width: 150px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;" title="${entry.title}">${entry.title}</td>
+      <td style="padding: 8px; font-size: 12px; max-width: 100px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;" title="${entry.channel || ''}">${entry.channel || '-'}</td>
       <td style="padding: 8px; font-size: 12px; color: #d32f2f;">${entry.reason}</td>
     `;
     elements.historyBody.appendChild(tr);
