@@ -6,7 +6,7 @@
 - [x] T001: manifest.json を Manifest V3 で作成
 - [ ] T002: icons/ にダミーアイコン (16/48/128px、シンプルな盾マーク) [SKIP: PNG生成環境不足。手動で画像配置が必要]
 - [x] T003: content/filter.js で「console.log('loaded')」だけの最小スクリプト
-- [ ] T004: 拡張機能をChromeで読み込めることを README に手順記載
+- [x] T004: 拡張機能をChromeで読み込めることを README に手順記載
 
 ## Phase 2: キーワードフィルタ
 - [ ] T005: lib/keywords.js でカテゴリ別デフォルトキーワード(暴力/過激/大人向け/不適切子ども向け)を定義
