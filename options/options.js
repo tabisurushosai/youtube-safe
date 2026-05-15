@@ -48,6 +48,16 @@ const loadSettings = async () => {
   elements.aiModel.value = settings.ai_model || 'gemini';
   elements.aiStrictness.value = settings.ai_strictness || 'normal';
 
+  // Premium status
+  const premiumStatus = document.getElementById('premium-status');
+  if (settings.is_premium) {
+    premiumStatus.textContent = '有料版 (プレミアム機能有効)';
+    premiumStatus.style.color = '#4CAF50';
+    premiumStatus.style.fontWeight = 'bold';
+  } else {
+    premiumStatus.textContent = '無料版 (AI判定 1日10回まで)';
+  }
+
   // Categories
   for (const [key, checkbox] of Object.entries(elements.categories)) {
     if (checkbox) {

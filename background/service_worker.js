@@ -56,7 +56,8 @@ async function handleAICheckBatch(videos) {
   const stats = await YS_STORAGE.storage.getStats();
   if (!stats.aiCount) stats.aiCount = 0;
 
-  if (stats.aiCount >= 10) {
+  // 1日10件制限 (無料版のみ)
+  if (!settings.is_premium && stats.aiCount >= 10) {
     toAnalyzeIndices.forEach(idx => results[idx] = { suitable: true });
     return results;
   }
