@@ -143,4 +143,4 @@
 - [x] M009: chrome.storage.local に lastVerifiedAt を保存して24時間に1回だけサーバー検証
 - [x] M010: 英語版での UI 確認、文字数オーバーや改行崩れがないか確認・修正
 - [x] M011: README.md に Premium 機能一覧と料金体系を追記 (日本語/英語両方)
-- [ ] M012: PRIVACY.md にライセンス検証通信について追記
+- [x] M012: PRIVACY.md にライセンス検証通信について追記
