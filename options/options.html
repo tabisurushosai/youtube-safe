@@ -27,6 +27,17 @@
         Upgrade to Premium ($3)
       </button>
       <p class="help-text" style="font-size: 0.85em; color: #666; margin-top: 8px;">※ Premiumプラン: AI判定無制限、視聴履歴の無制限保存など。</p>
+
+      <div id="license-key-form" style="margin-top: 16px; padding: 12px; border: 1px solid #eee; border-radius: 4px; background-color: #fafafa;">
+        <h3 style="margin: 0 0 8px 0; font-size: 1em;">ライセンスキー</h3>
+        <p class="help-text" style="font-size: 0.85em; color: #666; margin: 0 0 8px 0;">購入後に発行された UUID 形式 (例: a1b2c3d4-e5f6-7890-abcd-ef1234567890) のキーを貼り付けてください。</p>
+        <div style="display: flex; gap: 8px; flex-wrap: wrap; align-items: center;">
+          <input type="text" id="license-key-input" placeholder="xxxxxxxx-xxxx-xxxx-xxxx-xxxxxxxxxxxx" autocomplete="off" spellcheck="false" style="flex: 1; min-width: 280px; padding: 6px 8px; font-family: monospace;">
+          <button id="license-save-btn" style="padding: 6px 12px;">保存して認証</button>
+          <button id="license-clear-btn" style="padding: 6px 12px;">解除</button>
+        </div>
+        <p id="license-key-status" style="font-size: 0.85em; margin-top: 8px; min-height: 1.2em;"></p>
+      </div>
     </section>
 
     <section>

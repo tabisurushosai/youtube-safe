@@ -41,7 +41,19 @@ const elements = {
   importSettingsBtn: document.getElementById('import-settings'),
   importFile: document.getElementById('import-file'),
   upgradePremiumBtn: document.getElementById('upgrade-premium-btn'),
+  licenseKeyInput: document.getElementById('license-key-input'),
+  licenseSaveBtn: document.getElementById('license-save-btn'),
+  licenseClearBtn: document.getElementById('license-clear-btn'),
+  licenseKeyStatus: document.getElementById('license-key-status'),
   status: document.getElementById('status')
+};
+
+const UUID_V4_REGEX = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+
+const setLicenseStatusMessage = (text, color) => {
+  if (!elements.licenseKeyStatus) return;
+  elements.licenseKeyStatus.textContent = text;
+  elements.licenseKeyStatus.style.color = color || '#666';
 };
 
 let currentHistoryLimit = 50;
@@ -106,6 +118,23 @@ const loadSettings = async () => {
   } else {
     premiumStatus.textContent = '無料版 (AI判定 1日10回まで)';
     if (elements.upgradePremiumBtn) elements.upgradePremiumBtn.style.display = 'inline-block';
+  }
+
+  // Existing license key in form
+  if (elements.licenseKeyInput && typeof premium !== 'undefined' && premium.getLicenseKey) {
+    const storedKey = await premium.getLicenseKey().catch(() => null);
+    elements.licenseKeyInput.value = storedKey || '';
+    if (elements.licenseClearBtn) {
+      elements.licenseClearBtn.style.display = storedKey ? 'inline-block' : 'none';
+    }
+    if (storedKey) {
+      setLicenseStatusMessage(
+        isPremiumActive ? '認証済み (Premium 有効)' : '保存済み (未認証 / オフラインか無効なキー)',
+        isPremiumActive ? '#4CAF50' : '#d32f2f'
+      );
+    } else {
+      setLicenseStatusMessage('', '#666');
+    }
   }
 
   // Categories
@@ -447,6 +476,53 @@ if (elements.upgradePremiumBtn) {
     const hint = (typeof chrome !== 'undefined' && chrome.i18n && chrome.i18n.getMessage('checkoutOpened')) ||
       '決済ページを開きました。購入後に発行されるライセンスキーをこの画面に入力してください。';
     showStatus(hint);
+  };
+}
+
+if (elements.licenseSaveBtn) {
+  elements.licenseSaveBtn.onclick = async () => {
+    if (typeof premium === 'undefined' || !premium.setLicenseKey) {
+      setLicenseStatusMessage('Premium モジュールが読み込まれていません', '#d32f2f');
+      return;
+    }
+    const key = (elements.licenseKeyInput.value || '').trim().toLowerCase();
+    if (!key) {
+      setLicenseStatusMessage('ライセンスキーを入力してください', '#d32f2f');
+      return;
+    }
+    if (!UUID_V4_REGEX.test(key)) {
+      setLicenseStatusMessage('形式が正しくありません (UUID 形式で入力してください)', '#d32f2f');
+      return;
+    }
+
+    elements.licenseSaveBtn.disabled = true;
+    setLicenseStatusMessage('認証中…', '#666');
+    try {
+      await premium.setLicenseKey(key);
+      const verified = await premium.isPremium({ force: true }).catch(() => false);
+      if (verified) {
+        setLicenseStatusMessage('認証に成功しました。Premium 機能が有効になりました。', '#4CAF50');
+        showStatus('Premium ライセンスを有効化しました');
+      } else {
+        setLicenseStatusMessage('保存しましたが認証に失敗しました。キーをご確認ください。', '#d32f2f');
+      }
+      await loadSettings();
+    } catch (err) {
+      console.error('License verification failed:', err);
+      setLicenseStatusMessage('エラーが発生しました: ' + (err && err.message ? err.message : err), '#d32f2f');
+    } finally {
+      elements.licenseSaveBtn.disabled = false;
+    }
+  };
+}
+
+if (elements.licenseClearBtn) {
+  elements.licenseClearBtn.onclick = async () => {
+    if (typeof premium === 'undefined' || !premium.clearLicenseKey) return;
+    if (!confirm('ライセンスキーを解除しますか？ Premium 機能が無効になります。')) return;
+    await premium.clearLicenseKey();
+    await loadSettings();
+    showStatus('ライセンスキーを解除しました');
   };
 }
 
