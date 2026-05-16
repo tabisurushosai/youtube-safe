@@ -136,7 +136,7 @@
 - [x] M002: 既存 UI 文字列をすべて chrome.i18n.getMessage 経由に置換
 - [x] M003: manifest.json の name/description を __MSG_*__ 形式に外部化
 - [x] M004: lib/premium.js を作成 (Premium 判定関数、24時間キャッシュ付き)
-- [ ] M005: 設定画面に「Upgrade to Premium ($3)」ボタン追加
+- [x] M005: 設定画面に「Upgrade to Premium ($3)」ボタン追加
 - [ ] M006: ボタン押下で Stripe Checkout を開くロジック (仮実装でOK、サーバーは後で接続)
 - [ ] M007: 設定画面にライセンスキー入力フォーム追加
 - [ ] M008: 既存の各機能の上限値を Premium 判定で切り替え

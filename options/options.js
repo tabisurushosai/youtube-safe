@@ -40,6 +40,7 @@ const elements = {
   exportSettingsBtn: document.getElementById('export-settings'),
   importSettingsBtn: document.getElementById('import-settings'),
   importFile: document.getElementById('import-file'),
+  upgradePremiumBtn: document.getElementById('upgrade-premium-btn'),
   status: document.getElementById('status')
 };
 
@@ -94,12 +95,17 @@ const loadSettings = async () => {
 
   // Premium status
   const premiumStatus = document.getElementById('premium-status');
-  if (settings.is_premium) {
+  const isPremiumActive = await (typeof premium !== 'undefined' && premium.isPremium
+    ? premium.isPremium().catch(() => false)
+    : Promise.resolve(false)) || settings.is_premium;
+  if (isPremiumActive) {
     premiumStatus.textContent = '有料版 (プレミアム機能有効)';
     premiumStatus.style.color = '#4CAF50';
     premiumStatus.style.fontWeight = 'bold';
+    if (elements.upgradePremiumBtn) elements.upgradePremiumBtn.style.display = 'none';
   } else {
     premiumStatus.textContent = '無料版 (AI判定 1日10回まで)';
+    if (elements.upgradePremiumBtn) elements.upgradePremiumBtn.style.display = 'inline-block';
   }
 
   // Categories
@@ -431,6 +437,15 @@ elements.showMoreHistoryBtn.onclick = () => {
   currentHistoryLimit += 50;
   renderHistory();
 };
+
+if (elements.upgradePremiumBtn) {
+  elements.upgradePremiumBtn.onclick = () => {
+    const url = typeof premium !== 'undefined' && premium.getCheckoutUrl
+      ? premium.getCheckoutUrl()
+      : 'https://yebisu-licenses.vercel.app/checkout?ext=youtube-safe';
+    chrome.tabs.create({ url });
+  };
+}
 
 // Handle enter key
 elements.newBlacklistItem.onkeypress = (e) => {
