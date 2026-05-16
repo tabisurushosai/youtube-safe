@@ -41,7 +41,7 @@ const toggleEnabled = async () => {
         await storage.updateSettings({ enabled: false });
         return true;
       } else {
-        alert('パスコードが違います');
+        alert(chrome.i18n.getMessage('incorrectPasscode'));
         return false;
       }
     });
@@ -60,11 +60,11 @@ function showPasscodeModal(onVerify) {
   modal.id = 'yt-safe-passcode-modal';
   modal.innerHTML = `
     <div class="yt-safe-passcode-content">
-      <h2>保護者パスコード</h2>
-      <input type="password" id="yt-safe-passcode-input" placeholder="****" maxlength="8">
+      <h2>${chrome.i18n.getMessage("parentPasscodeTitle")}</h2>
+      <input type="password" id="yt-safe-passcode-input" placeholder="${chrome.i18n.getMessage("passcodePlaceholder")}" maxlength="8">
       <div class="yt-safe-passcode-buttons">
-        <button class="yt-safe-passcode-cancel" id="yt-safe-passcode-cancel">中止</button>
-        <button class="yt-safe-passcode-submit" id="yt-safe-passcode-submit">OK</button>
+        <button class="yt-safe-passcode-cancel" id="yt-safe-passcode-cancel">${chrome.i18n.getMessage("cancelButton")}</button>
+        <button class="yt-safe-passcode-submit" id="yt-safe-passcode-submit">${chrome.i18n.getMessage("okButton")}</button>
       </div>
     </div>
   `;
@@ -106,6 +106,21 @@ const openOptions = () => {
 };
 
 // Event Listeners
-document.addEventListener('DOMContentLoaded', loadState);
-elements.enabled.onchange = toggleEnabled;
-elements.openOptionsBtn.onclick = openOptions;
+document.addEventListener('DOMContentLoaded', () => {
+  loadState();
+  applyI18n();
+  elements.enabled.onchange = toggleEnabled;
+  elements.openOptionsBtn.onclick = openOptions;
+});
+
+/**
+ * Apply i18n to elements with data-i18n attribute.
+ */
+const applyI18n = () => {
+  document.querySelectorAll('[data-i18n]').forEach(element => {
+    const messageKey = element.getAttribute('data-i18n');
+    if (messageKey) {
+      element.textContent = chrome.i18n.getMessage(messageKey);
+    }
+  });
+};

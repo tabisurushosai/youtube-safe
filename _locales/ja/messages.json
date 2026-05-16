@@ -1,5 +1,13 @@
 {
   "extName": { "message": "YouTube Safe フィルター" },
   "extDesc": { "message": "子ども向けYouTubeコンテンツをフィルタリング..." },
-  "btnSettings": { "message": "設定" }
+  "btnSettings": { "message": "設定" },
+  "filterStatus": { "message": "フィルタ状態" },
+  "todayBlockedCount": { "message": "今日のブロック数" },
+  "openSettings": { "message": "詳細設定を開く" },
+  "parentPasscodeTitle": { "message": "保護者パスコード" },
+  "passcodePlaceholder": { "message": "****" },
+  "cancelButton": { "message": "中止" },
+  "okButton": { "message": "OK" },
+  "incorrectPasscode": { "message": "パスコードが違います" }
 }

@@ -1,5 +1,13 @@
 {
   "extName": { "message": "YouTube Safe Filter" },
   "extDesc": { "message": "Filter YouTube content for children..." },
-  "btnSettings": { "message": "Settings" }
+  "btnSettings": { "message": "Settings" },
+  "filterStatus": { "message": "Filter Status" },
+  "todayBlockedCount": { "message": "Blocked Today" },
+  "openSettings": { "message": "Open Settings" },
+  "parentPasscodeTitle": { "message": "Parent Passcode" },
+  "passcodePlaceholder": { "message": "****" },
+  "cancelButton": { "message": "Cancel" },
+  "okButton": { "message": "OK" },
+  "incorrectPasscode": { "message": "Incorrect passcode" }
 }
