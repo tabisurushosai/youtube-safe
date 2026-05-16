@@ -130,3 +130,17 @@
 ## Phase 32: データポータビリティ
 - [x] T064: オプション画面に「設定の書き出し/読み込み」機能を追加し、複数デバイス間での設定同期を容易にする
 
+
+## Phase M: マネタイズ + i18n (spec_addendum.md 参照)
+- [x] M001: _locales/ ディレクトリ作成、en/messages.json と ja/messages.json を作成
+- [ ] M002: 既存 UI 文字列をすべて chrome.i18n.getMessage 経由に置換
+- [ ] M003: manifest.json の name/description を __MSG_*__ 形式に外部化
+- [ ] M004: lib/premium.js を作成 (Premium 判定関数、24時間キャッシュ付き)
+- [ ] M005: 設定画面に「Upgrade to Premium ($3)」ボタン追加
+- [ ] M006: ボタン押下で Stripe Checkout を開くロジック (仮実装でOK、サーバーは後で接続)
+- [ ] M007: 設定画面にライセンスキー入力フォーム追加
+- [ ] M008: 既存の各機能の上限値を Premium 判定で切り替え
+- [ ] M009: chrome.storage.local に lastVerifiedAt を保存して24時間に1回だけサーバー検証
+- [ ] M010: 英語版での UI 確認、文字数オーバーや改行崩れがないか確認・修正
+- [ ] M011: README.md に Premium 機能一覧と料金体系を追記 (日本語/英語両方)
+- [ ] M012: PRIVACY.md にライセンス検証通信について追記

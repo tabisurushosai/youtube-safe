@@ -1,0 +1,5 @@
+{
+  "extName": { "message": "YouTube Safe Filter" },
+  "extDesc": { "message": "Filter YouTube content for children..." },
+  "btnSettings": { "message": "Settings" }
+}
