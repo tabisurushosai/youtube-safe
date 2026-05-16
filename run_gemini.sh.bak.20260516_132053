@@ -1,0 +1,25 @@
+#!/bin/bash
+# Gemini CLI で youtube-safe を開発するループ
+cd $(dirname $0)
+ITER=0
+while true; do
+  ITER=$((ITER+1))
+  echo "===== [youtube-safe] 反復 $ITER : $(date) ====="
+  
+  REMAINING=$(grep -c "^- \[ \]" TODO.md 2>/dev/null || echo 0)
+  echo "残タスク: $REMAINING"
+  if [ "$REMAINING" = "0" ]; then
+    echo "✓ 完成"
+    break
+  fi
+  
+  gemini --model gemini-2.5-pro <<GEMEOF
+リポジトリ内の SPEC.md / spec_addendum.md / TODO.md を読み、
+未完了タスク (- [ ] で始まる行) を1つ選んで実装してください。
+完了したら TODO.md のその行を - [x] に変更し、git commit してください。
+コミットメッセージは「<TASK_ID>: <内容>」形式で。
+1反復で1タスクだけ実装。完了したら exit。
+GEMEOF
+  
+  sleep 30
+done
