@@ -134,7 +134,7 @@
 ## Phase M: マネタイズ + i18n (spec_addendum.md 参照)
 - [x] M001: _locales/ ディレクトリ作成、en/messages.json と ja/messages.json を作成
 - [x] M002: 既存 UI 文字列をすべて chrome.i18n.getMessage 経由に置換
-- [ ] M003: manifest.json の name/description を __MSG_*__ 形式に外部化
+- [x] M003: manifest.json の name/description を __MSG_*__ 形式に外部化
 - [ ] M004: lib/premium.js を作成 (Premium 判定関数、24時間キャッシュ付き)
 - [ ] M005: 設定画面に「Upgrade to Premium ($3)」ボタン追加
 - [ ] M006: ボタン押下で Stripe Checkout を開くロジック (仮実装でOK、サーバーは後で接続)
