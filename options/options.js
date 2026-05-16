@@ -444,6 +444,9 @@ if (elements.upgradePremiumBtn) {
       ? premium.getCheckoutUrl()
       : 'https://yebisu-licenses.vercel.app/checkout?ext=youtube-safe';
     chrome.tabs.create({ url });
+    const hint = (typeof chrome !== 'undefined' && chrome.i18n && chrome.i18n.getMessage('checkoutOpened')) ||
+      '決済ページを開きました。購入後に発行されるライセンスキーをこの画面に入力してください。';
+    showStatus(hint);
   };
 }
 

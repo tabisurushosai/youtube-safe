@@ -9,5 +9,6 @@
   "passcodePlaceholder": { "message": "****" },
   "cancelButton": { "message": "中止" },
   "okButton": { "message": "OK" },
-  "incorrectPasscode": { "message": "パスコードが違います" }
+  "incorrectPasscode": { "message": "パスコードが違います" },
+  "checkoutOpened": { "message": "決済ページを開きました。購入後に発行されるライセンスキーをこの画面に入力してください。" }
 }

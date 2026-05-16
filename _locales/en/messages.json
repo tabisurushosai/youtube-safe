@@ -9,5 +9,6 @@
   "passcodePlaceholder": { "message": "****" },
   "cancelButton": { "message": "Cancel" },
   "okButton": { "message": "OK" },
-  "incorrectPasscode": { "message": "Incorrect passcode" }
+  "incorrectPasscode": { "message": "Incorrect passcode" },
+  "checkoutOpened": { "message": "Opened the checkout page. After purchase, paste the issued license key into this screen." }
 }
