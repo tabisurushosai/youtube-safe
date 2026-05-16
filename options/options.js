@@ -110,14 +110,33 @@ const loadSettings = async () => {
   const isPremiumActive = await (typeof premium !== 'undefined' && premium.isPremium
     ? premium.isPremium().catch(() => false)
     : Promise.resolve(false)) || settings.is_premium;
+  const planLimits = typeof premium !== 'undefined' && premium.getLimits
+    ? premium.getLimits(isPremiumActive)
+    : { dailyAiChecks: isPremiumActive ? Infinity : 10, customKeywords: isPremiumActive ? Infinity : 10 };
   if (isPremiumActive) {
     premiumStatus.textContent = '有料版 (プレミアム機能有効)';
     premiumStatus.style.color = '#4CAF50';
     premiumStatus.style.fontWeight = 'bold';
     if (elements.upgradePremiumBtn) elements.upgradePremiumBtn.style.display = 'none';
   } else {
-    premiumStatus.textContent = '無料版 (AI判定 1日10回まで)';
+    premiumStatus.textContent = `無料版 (AI判定 1日${planLimits.dailyAiChecks}回まで / カスタムキーワード最大${planLimits.customKeywords}件)`;
     if (elements.upgradePremiumBtn) elements.upgradePremiumBtn.style.display = 'inline-block';
+  }
+
+  // Reflect limits on UI helper texts so the user knows the active gate.
+  const customKeywordsSection = document.getElementById('custom-keywords-section');
+  if (customKeywordsSection) {
+    let limitNote = customKeywordsSection.querySelector('.ys-limit-note');
+    if (!limitNote) {
+      limitNote = document.createElement('p');
+      limitNote.className = 'help-text ys-limit-note';
+      limitNote.style.fontSize = '0.85em';
+      limitNote.style.color = '#666';
+      customKeywordsSection.appendChild(limitNote);
+    }
+    limitNote.textContent = isPremiumActive
+      ? '※ Premium プランのため、無制限に追加できます。'
+      : `※ 無料版ではブラックリスト/ホワイトリスト合計 ${planLimits.customKeywords} 件まで登録できます。`;
   }
 
   // Existing license key in form
@@ -420,9 +439,28 @@ const addKeyword = async (type) => {
   if (!keyword) return;
 
   const customKeywords = await storage.getCustomKeywords();
+
+  // Premium 判定に応じてカスタムキーワード上限を切り替え。
+  // 上限はブラックリスト/ホワイトリスト合計で計算する。
+  const isPremiumActive = typeof premium !== 'undefined' && premium.isPremium
+    ? await premium.isPremium().catch(() => false)
+    : false;
+  const limits = typeof premium !== 'undefined' && premium.getLimits
+    ? premium.getLimits(isPremiumActive)
+    : { customKeywords: isPremiumActive ? Infinity : 10 };
+  const totalKeywords =
+    (customKeywords.blacklist?.length || 0) + (customKeywords.whitelist?.length || 0);
+  if (totalKeywords >= limits.customKeywords) {
+    alert(
+      `無料版ではカスタムキーワードは合計 ${limits.customKeywords} 件までです。\n` +
+      'Premium にアップグレードすると無制限に追加できます。'
+    );
+    return;
+  }
+
   customKeywords[type].push(keyword);
   await storage.setCustomKeywords(customKeywords);
-  
+
   input.value = '';
   await loadSettings();
   showStatus('キーワードを追加しました');

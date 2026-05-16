@@ -4,12 +4,13 @@
  * Handles AI API calls and time limit tracking.
  */
 
-// Import storage and AI helper
-importScripts('../lib/storage.js', '../lib/ai.js');
+// Import storage, AI helper, and premium helper
+importScripts('../lib/storage.js', '../lib/ai.js', '../lib/premium.js');
 
 // Service Worker does not have 'window'. Global objects are attached to 'self'.
 const storageHelper = typeof YS_STORAGE !== 'undefined' ? YS_STORAGE.storage : self.YS_STORAGE.storage;
 const aiHelper = typeof YS_AI !== 'undefined' ? YS_AI.ai : self.YS_AI.ai;
+const premiumHelper = typeof YS_PREMIUM !== 'undefined' ? YS_PREMIUM.premium : self.YS_PREMIUM.premium;
 
 /**
  * Handle messages from content scripts
@@ -56,8 +57,10 @@ async function handleAICheckBatch(videos) {
 
   const { today } = await storageHelper.getStats();
 
-  // 1日10件制限 (無料版のみ)
-  if (!settings.is_premium && today.aiCount >= 10) {
+  // Premium 判定に応じて1日のAI判定上限を切り替える
+  const isPremium = await premiumHelper.isPremium().catch(() => false);
+  const limits = premiumHelper.getLimits(isPremium);
+  if (today.aiCount >= limits.dailyAiChecks) {
     toAnalyzeIndices.forEach(idx => results[idx] = { suitable: true });
     return results;
   }
