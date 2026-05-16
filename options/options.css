@@ -106,10 +106,11 @@ button#add-blacklist:hover, button#add-whitelist:hover {
 }
 
 .status {
-  height: 20px;
+  min-height: 20px;
   color: #4CAF50;
   font-weight: bold;
   margin-top: 20px;
+  word-break: break-word;
 }
 
 #stats-count {

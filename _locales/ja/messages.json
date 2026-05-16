@@ -1,6 +1,6 @@
 {
   "extName": { "message": "YouTube Safe フィルター" },
-  "extDesc": { "message": "子ども向けYouTubeコンテンツをフィルタリング..." },
+  "extDesc": { "message": "子ども向けに不適切なYouTube動画をキーワードとAIで自動的に非表示にする、保護者向け拡張機能です。" },
   "btnSettings": { "message": "設定" },
   "filterStatus": { "message": "フィルタ状態" },
   "todayBlockedCount": { "message": "今日のブロック数" },

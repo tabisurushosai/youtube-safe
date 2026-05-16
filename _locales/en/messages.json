@@ -1,6 +1,6 @@
 {
   "extName": { "message": "YouTube Safe Filter" },
-  "extDesc": { "message": "Filter YouTube content for children..." },
+  "extDesc": { "message": "Hide inappropriate YouTube videos for kids with keyword and AI-powered filters. Parental controls for safer viewing." },
   "btnSettings": { "message": "Settings" },
   "filterStatus": { "message": "Filter Status" },
   "todayBlockedCount": { "message": "Blocked Today" },
