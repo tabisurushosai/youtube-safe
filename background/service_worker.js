@@ -145,8 +145,3 @@ async function notifyTabs(message) {
     chrome.tabs.sendMessage(tab.id, message).catch(() => {});
   });
 }
-
-/**
- * Periodic check (in case content script is not sending heartbeats correctly)
- * But heartbeats are more reliable for "active" time.
- */

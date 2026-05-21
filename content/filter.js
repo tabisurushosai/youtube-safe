@@ -290,8 +290,6 @@ async function filterTiles() {
   );
   
   if (unblockedTiles.length > 0) {
-    // ... (既存のAI判定ロジックを継続)
-
     if (unblockedTiles.length > 0) {
       // 10件ずつまとめて送る
       const batchSize = 10;
